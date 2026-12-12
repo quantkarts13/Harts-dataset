@@ -2,6 +2,17 @@
 code.zip
 output.csv
 log.txt
+agent-trace/
+agent-trace.zip
+chat_transcript.zip
+
+# Runtime environment & app database
+.env
+code/data/
+
+# Frontend dependencies and build artifacts
+frontend/node_modules/
+frontend/dist/
 
 # Dataset files and archives
 dataset/

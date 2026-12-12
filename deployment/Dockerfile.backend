@@ -1,0 +1,22 @@
+FROM python:3.12-slim
+
+WORKDIR /app
+
+COPY code/requirements.txt /app/code/requirements.txt
+RUN pip install --no-cache-dir -r /app/code/requirements.txt
+
+COPY code /app/code
+COPY dataset /app/dataset
+
+RUN mkdir -p /app/code/data
+
+ENV PYTHONPATH=/app/code
+ENV APP_DB_PATH=/app/code/data/app_state.sqlite
+ENV PORT=8000
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)" || exit 1
+
+CMD ["sh", "-c", "python -m uvicorn main:app --app-dir code/api --host 0.0.0.0 --port ${PORT:-8000}"]

@@ -1,0 +1,51 @@
+services:
+  backend:
+    build:
+      context: ..
+      dockerfile: deployment/Dockerfile.backend
+    container_name: orchestrate-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - LLM_PROVIDER=${LLM_PROVIDER:-ollama}
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-qwen2.5:3b}
+      - AGENT_OPERATING_MODE=${AGENT_OPERATING_MODE:-auto}
+      - HOSTED_MODE=${HOSTED_MODE:-false}
+      - APP_DB_PATH=/app/code/data/app_state.sqlite
+      - CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - orchestrate_app_data:/app/code/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: deployment/Dockerfile.frontend
+    container_name: orchestrate-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  # Optional local Ollama container (start only with: docker compose --profile ollama up)
+  ollama:
+    image: ollama/ollama:latest
+    container_name: orchestrate-ollama
+    profiles: ["ollama"]
+    ports:
+      - "11434:11434"
+    volumes:
+      - orchestrate_ollama_models:/root/.ollama
+
+volumes:
+  orchestrate_app_data:
+  orchestrate_ollama_models:

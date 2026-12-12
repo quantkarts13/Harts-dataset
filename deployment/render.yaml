@@ -1,0 +1,18 @@
+# Render Blueprint for Zero-Cost Public Backend Demo (No Credit Card Required)
+services:
+  - type: web
+    name: orchestrate-campaign-agent-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./deployment/Dockerfile.backend
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: HOSTED_MODE
+        value: "true"
+      - key: AGENT_OPERATING_MODE
+        value: "free_hosted"
+      - key: APP_DB_PATH
+        value: "/tmp/app_state.sqlite"
+      - key: CORS_ORIGINS
+        value: "https://your-site.pages.dev,http://localhost:5173"

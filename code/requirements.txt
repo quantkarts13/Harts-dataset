@@ -1,1 +1,8 @@
 Pillow>=11,<14
+fastapi>=0.115
+uvicorn>=0.32
+pydantic>=2.9
+scikit-learn>=1.5
+pandas>=2.2
+numpy>=1.26
+joblib>=1.4
