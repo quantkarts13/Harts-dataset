@@ -9,6 +9,8 @@ chat_transcript.zip
 # Runtime environment & app database
 .env
 code/data/
+backend/data/
+backend/uploads/
 
 # Frontend dependencies and build artifacts
 frontend/node_modules/

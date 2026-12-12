@@ -1,0 +1,53 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: hr-orchestrator-postgres
+    environment:
+      - POSTGRES_DB=hr_orchestrator
+      - POSTGRES_USER=hr_user
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-hr_local_dev_password}
+    ports:
+      - "5432:5432"
+    volumes:
+      - hr_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hr_user -d hr_orchestrator"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+    container_name: hr-orchestrator-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql+psycopg2://hr_user:${POSTGRES_PASSWORD:-hr_local_dev_password}@postgres:5432/hr_orchestrator
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY:-change-this-in-production}
+      - CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-qwen2.5:3b}
+      - HOSTED_MODE=${HOSTED_MODE:-false}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - hr_uploads:/app/backend/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: deployment/Dockerfile.frontend
+    container_name: hr-orchestrator-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  hr_pg_data:
+  hr_uploads:
