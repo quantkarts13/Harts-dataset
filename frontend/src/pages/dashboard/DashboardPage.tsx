@@ -3,10 +3,12 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
   ArrowRight,
+  Bot,
   CheckCircle2,
   Database,
   DollarSign,
   FlaskConical,
+  Layers,
   Megaphone,
   MessageSquareCode,
   ShieldAlert,
@@ -47,6 +49,14 @@ export function DashboardPage() {
               <ArrowRight size={15} />
             </Link>
             <Link to="/app/campaigns" className="btn">Manage Campaigns</Link>
+            <Link to="/app/harts/overview" className="btn">
+              <Layers size={15} />
+              <span>Harts Dataset &amp; Lakehouse</span>
+            </Link>
+            <Link to="/app/harts/ai-workspace" className="btn">
+              <Bot size={15} />
+              <span>Harts 21-Agent Workspace</span>
+            </Link>
             <button className="btn" onClick={() => refetch()}>Refresh</button>
           </div>
         </div>
