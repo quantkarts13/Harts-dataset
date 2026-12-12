@@ -25,3 +25,4 @@ export function StatusBadge({ status, label }) {
   const cls = VARIANT_MAP[status] || 'badge-muted';
   return <span className={`badge ${cls}`}>{label || status}</span>;
 }
+

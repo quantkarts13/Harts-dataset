@@ -7,6 +7,7 @@ import { CampaignPerformancePage } from './pages/CampaignPerformancePage';
 import { DashboardPage } from './pages/DashboardPage';
 import { EvaluationPage } from './pages/EvaluationPage';
 import { ExperimentAnalysisPage } from './pages/ExperimentAnalysisPage';
+import { LandingPage } from './pages/LandingPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { api } from './services/api';
 
@@ -26,19 +27,20 @@ export default function App() {
     refreshHealth();
   }, []);
 
+  const withLayout = (node) => <DashboardLayout health={health}>{node}</DashboardLayout>;
+
   return (
     <BrowserRouter>
-      <DashboardLayout health={health}>
-        <Routes>
-          <Route path="/" element={<DashboardPage health={health} onRefreshHealth={refreshHealth} />} />
-          <Route path="/analysis" element={<CampaignAnalysisPage />} />
-          <Route path="/activity" element={<AgentActivityPage />} />
-          <Route path="/performance" element={<CampaignPerformancePage />} />
-          <Route path="/experiments" element={<ExperimentAnalysisPage />} />
-          <Route path="/evaluation" element={<EvaluationPage />} />
-          <Route path="/settings" element={<SettingsPage onRefreshHealth={refreshHealth} />} />
-        </Routes>
-      </DashboardLayout>
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/dashboard" element={withLayout(<DashboardPage health={health} onRefreshHealth={refreshHealth} />)} />
+        <Route path="/analysis" element={withLayout(<CampaignAnalysisPage />)} />
+        <Route path="/activity" element={withLayout(<AgentActivityPage />)} />
+        <Route path="/performance" element={withLayout(<CampaignPerformancePage />)} />
+        <Route path="/experiments" element={withLayout(<ExperimentAnalysisPage />)} />
+        <Route path="/evaluation" element={withLayout(<EvaluationPage />)} />
+        <Route path="/settings" element={withLayout(<SettingsPage onRefreshHealth={refreshHealth} />)} />
+      </Routes>
     </BrowserRouter>
   );
 }

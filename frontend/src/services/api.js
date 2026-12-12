@@ -65,3 +65,4 @@ export const api = {
   settings: () => request('/api/settings'),
   updateSettings: (payload) => request('/api/settings', { method: 'POST', body: JSON.stringify(payload) }),
 };
+
