@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Lock, Play, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { hartsApi } from '../../services/saasApi';
 import { useToast } from '../../components/ui/ToastProvider';
+import { HartsAddDatasetButton } from '../../components/harts/HartsAddDatasetModal';
 
 export function HartsQualitySecurityPage() {
   const { notify } = useToast();
@@ -63,8 +64,20 @@ export function HartsQualitySecurityPage() {
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <select className="input" value={selectedId} onChange={(e) => setSelectedId(e.target.value)}>
+            {datasets.length === 0 && <option value="">No datasets</option>}
             {datasets.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
           </select>
+          <HartsAddDatasetButton
+            compact
+            onAdded={(newId) => {
+              hartsApi.datasets().then((res) => {
+                const list = res.datasets || [];
+                setDatasets(list);
+                if (newId) setSelectedId(newId);
+                else if (list.length > 0) setSelectedId(list[0].id);
+              });
+            }}
+          />
           <button className="btn btn-primary" disabled={!selectedId} onClick={runQuality}><Play size={14} /> Run Quality</button>
           <button className="btn btn-secondary" disabled={!selectedId} onClick={runSecurity}><ShieldAlert size={14} /> Security Scan</button>
           <button className="btn btn-secondary" disabled={!selectedId} onClick={() => runPrivacy(false)}><Lock size={14} /> Scan PII</button>

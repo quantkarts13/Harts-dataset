@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { GitMerge, Play, Plus, Sparkles, Workflow } from 'lucide-react';
 import { hartsApi } from '../../services/saasApi';
 import { useToast } from '../../components/ui/ToastProvider';
+import { HartsAddDatasetButton } from '../../components/harts/HartsAddDatasetModal';
 
 export function HartsWorkbenchPage() {
   const { notify } = useToast();
@@ -104,9 +105,13 @@ export function HartsWorkbenchPage() {
             Promote Bronze data to Silver with before/after audit, join datasets, and build executable ETL/ELT Medallion DAGs.
           </p>
         </div>
-        <select className="input" value={selectedId} onChange={(e) => setSelectedId(e.target.value)}>
-          {datasets.map((d) => <option key={d.id} value={d.id}>{d.name} ({d.current_layer})</option>)}
-        </select>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          <select className="input" value={selectedId} onChange={(e) => setSelectedId(e.target.value)}>
+            {datasets.length === 0 && <option value="">No datasets</option>}
+            {datasets.map((d) => <option key={d.id} value={d.id}>{d.name} ({d.current_layer})</option>)}
+          </select>
+          <HartsAddDatasetButton compact onAdded={(newId) => { load().then(() => { if (newId) setSelectedId(newId); }); }} />
+        </div>
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 16 }}>

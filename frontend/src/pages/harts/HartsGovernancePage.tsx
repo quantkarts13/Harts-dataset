@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { BookOpen, GitBranch, Plus, Shield } from 'lucide-react';
 import { hartsApi } from '../../services/saasApi';
 import { useToast } from '../../components/ui/ToastProvider';
+import { HartsAddDatasetButton } from '../../components/harts/HartsAddDatasetModal';
 
 export function HartsGovernancePage() {
   const { notify } = useToast();
@@ -36,11 +37,14 @@ export function HartsGovernancePage() {
 
   return (
     <div style={{ display: 'grid', gap: 20 }}>
-      <div className="page-header">
-        <h1 style={{ margin: 0, fontSize: 24 }}>Data Catalog, Lineage & Governance Center</h1>
-        <p style={{ margin: '4px 0 0', color: 'var(--muted)' }}>
-          Enterprise data catalog classifications, immutable end-to-end lineage graph, and lifecycle retention policies.
-        </p>
+      <div className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+        <div>
+          <h1 style={{ margin: 0, fontSize: 24 }}>Data Catalog, Lineage & Governance Center</h1>
+          <p style={{ margin: '4px 0 0', color: 'var(--muted)' }}>
+            Enterprise data catalog classifications, immutable end-to-end lineage graph, and lifecycle retention policies.
+          </p>
+        </div>
+        <HartsAddDatasetButton compact onAdded={() => load()} />
       </div>
 
       <div className="card">

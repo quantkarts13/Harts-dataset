@@ -4,6 +4,7 @@ import { Activity, AlertTriangle, CheckCircle2, Coins, Database, Layers, Server,
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { hartsApi } from '../../services/saasApi';
 import { useToast } from '../../components/ui/ToastProvider';
+import { HartsAddDatasetButton } from '../../components/harts/HartsAddDatasetModal';
 
 export function HartsOverviewPage() {
   const { notify } = useToast();
@@ -57,7 +58,8 @@ export function HartsOverviewPage() {
             Medallion Lakehouse (Bronze / Silver / Gold), DuckDB Analytical Warehouse, 21-Agent Orchestration & FinOps.
           </p>
         </div>
-        <div style={{ display: 'flex', gap: 10 }}>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <HartsAddDatasetButton onAdded={() => load()} />
           <Link to="/app/harts/sources" className="btn btn-secondary">Connect Data Source</Link>
           <Link to="/app/harts/ai-workspace" className="btn btn-primary">Open 21-Agent AI Workspace</Link>
         </div>

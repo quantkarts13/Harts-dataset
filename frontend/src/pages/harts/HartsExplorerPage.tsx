@@ -3,6 +3,7 @@ import { BarChart3, Download, Play, Table } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { hartsApi } from '../../services/saasApi';
 import { useToast } from '../../components/ui/ToastProvider';
+import { HartsAddDatasetButton } from '../../components/harts/HartsAddDatasetModal';
 
 export function HartsExplorerPage() {
   const { notify } = useToast();
@@ -71,6 +72,12 @@ export function HartsExplorerPage() {
               <option key={d.id} value={d.id}>{d.name} ({d.current_layer} · {d.row_count} rows)</option>
             ))}
           </select>
+          <HartsAddDatasetButton
+            compact
+            onAdded={(newId) => {
+              loadDatasets().then(() => { if (newId) setSelectedId(newId); });
+            }}
+          />
           <button className="btn btn-primary" disabled={!selectedId} onClick={handleRunProfile}>
             <Play size={14} /> Run EDA Profile
           </button>

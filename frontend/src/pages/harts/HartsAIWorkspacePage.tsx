@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Bot, CheckCircle2, Play, ShieldCheck } from 'lucide-react';
 import { hartsApi } from '../../services/saasApi';
 import { useToast } from '../../components/ui/ToastProvider';
+import { HartsAddDatasetButton } from '../../components/harts/HartsAddDatasetModal';
 
 export function HartsAIWorkspacePage() {
   const { notify } = useToast();
@@ -69,13 +70,22 @@ export function HartsAIWorkspacePage() {
 
       <form className="card" onSubmit={handleRun} style={{ display: 'grid', gap: 12 }}>
         <textarea className="input" rows={3} value={instruction} onChange={(e) => setInstruction(e.target.value)} required />
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
           {datasets.map((d) => (
             <label key={d.id} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13 }}>
               <input type="checkbox" checked={selectedDs.includes(d.id)} onChange={() => toggleDataset(d.id)} />
               {d.name} ({d.current_layer})
             </label>
           ))}
+          <HartsAddDatasetButton
+            compact
+            label="Add Dataset / DB / Folder"
+            onAdded={(newId) => {
+              load().then(() => {
+                if (newId) setSelectedDs((prev) => (prev.includes(newId) ? prev : [...prev, newId]));
+              });
+            }}
+          />
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
           <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13 }}>
