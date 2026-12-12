@@ -144,6 +144,10 @@ def _seed_initial_org_campaigns(db: Session, *, org_id: str, user_id: str) -> No
             os="iOS",
             eligible=True,
             max_spend_usd=280.0,
+            latitude=42.3601,
+            longitude=-71.0589,
+            radius_km=30.0,
+            geom_wkt="POINT(-71.0589 42.3601)",
         ),
         CampaignScope(
             organization_id=org_id,
@@ -157,6 +161,10 @@ def _seed_initial_org_campaigns(db: Session, *, org_id: str, user_id: str) -> No
             os="iOS",
             eligible=True,
             max_spend_usd=300.0,
+            latitude=47.6062,
+            longitude=-122.3321,
+            radius_km=30.0,
+            geom_wkt="POINT(-122.3321 47.6062)",
         ),
         AdVariant(
             organization_id=org_id,

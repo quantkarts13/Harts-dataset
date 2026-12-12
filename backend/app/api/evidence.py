@@ -189,3 +189,4 @@ async def upload_tabular_evidence(
         "numeric_totals": summary_stats,
         "preview": preview_rows,
     }
+

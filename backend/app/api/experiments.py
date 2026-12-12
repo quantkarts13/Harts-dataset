@@ -198,3 +198,4 @@ def compare_advertisements(
             "Statistical significance requires settled two-arm delivery counts; none fabricated."
         ),
     }
+

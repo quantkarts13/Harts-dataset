@@ -275,3 +275,4 @@ def delete_creative(
     db.delete(asset)
     db.commit()
     return {"status": "deleted"}
+

@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from ..core.cache import cache
 from ..core.config import COMPETITION_CODE_DIR
 from ..core.permissions import AuthContext, require_permission
 from ..db.session import get_db
@@ -23,6 +24,7 @@ from ..models.entities import (
 )
 from ..services.audit_service import record_audit_log
 from ..services.billing_service import check_campaign_quota
+from ..services.geo_service import resolve_coordinates
 
 
 router = APIRouter(prefix="/campaigns", tags=["Campaigns"])
@@ -73,6 +75,9 @@ class ScopeCreateRequest(BaseModel):
     age_band: str | None = "25-44"
     eligible: bool = True
     max_spend_usd: float | None = Field(default=None, ge=0.0)
+    latitude: float | None = Field(default=None, ge=-90.0, le=90.0)
+    longitude: float | None = Field(default=None, ge=-180.0, le=180.0)
+    radius_km: float = Field(default=25.0, ge=1.0, le=2000.0)
 
 
 class AdCreateRequest(BaseModel):
@@ -218,6 +223,7 @@ def create_campaign(
         details={"name": campaign.name, "budget_usd": campaign.budget_usd},
     )
     db.commit()
+    cache.delete(f"org_dashboard:{ctx.organization.id}")
     return _serialize_campaign(campaign)
 
 
@@ -421,14 +427,23 @@ def add_campaign_scope(
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     c = _get_org_campaign(db, ctx.organization.id, campaign_id)
+    lat, lon, wkt = resolve_coordinates(
+        region=payload.region,
+        latitude=payload.latitude,
+        longitude=payload.longitude,
+    )
+    data = payload.model_dump()
+    data["latitude"] = lat
+    data["longitude"] = lon
     scope = CampaignScope(
         organization_id=ctx.organization.id,
         campaign_id=c.id,
-        **payload.model_dump(),
+        geom_wkt=wkt,
+        **data,
     )
     db.add(scope)
     db.commit()
-    return {"id": scope.id, **payload.model_dump()}
+    return {"id": scope.id, "geom_wkt": wkt, **data}
 
 
 @router.delete("/{campaign_id}/scopes/{scope_id}")
@@ -493,3 +508,4 @@ def delete_campaign_ad(
     db.delete(ad)
     db.commit()
     return {"status": "deleted"}
+

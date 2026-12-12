@@ -82,3 +82,4 @@ class AcceptInviteRequest(BaseModel):
 
 class UpdateMemberRoleRequest(BaseModel):
     role: RoleType
+

@@ -238,6 +238,37 @@ class SaaSPlatformTests(unittest.TestCase):
         self.assertEqual(sub_up.json()["plan"], "growth")
         self.assertEqual(sub_up.json()["billing_mode"], "development")
 
+    def test_04_redis_cache_postgis_geo_and_legacy_api_compatibility(self):
+        reg = self._register("geo@karts.test", "Geo Org")
+        headers = {"Authorization": f"Bearer {reg['access_token']}"}
+
+        # 1. SaaS health includes Redis & PostGIS status
+        h1 = self.client.get("/api/v1/health")
+        self.assertEqual(h1.status_code, 200)
+        self.assertIn("cache", h1.json())
+        self.assertIn("postgis_enabled", h1.json())
+
+        # 2. Geo / PostGIS nearby-scopes & overlap-check on seeded Boston/Seattle scopes
+        nearby = self.client.get(
+            "/api/v1/geo/nearby-scopes?latitude=42.3601&longitude=-71.0589&max_distance_km=50",
+            headers=headers,
+        )
+        self.assertEqual(nearby.status_code, 200)
+        self.assertGreaterEqual(len(nearby.json()["matches"]), 1)
+
+        overlap = self.client.post(
+            "/api/v1/geo/overlap-check",
+            headers=headers,
+            json={"latitude": 42.37, "longitude": -71.06, "radius_km": 25},
+        )
+        self.assertEqual(overlap.status_code, 200)
+        self.assertGreaterEqual(overlap.json()["overlap_count"], 1)
+
+        # 3. Legacy /api/* compatibility endpoints no longer 404
+        for ep in ["/api/health", "/api/dashboard", "/api/performance", "/api/agent/runs?limit=6", "/api/tools"]:
+            res = self.client.get(ep)
+            self.assertEqual(res.status_code, 200, f"{ep} returned {res.status_code}")
+
 
 if __name__ == "__main__":
     unittest.main()

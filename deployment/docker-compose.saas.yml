@@ -1,7 +1,7 @@
 services:
   postgres:
-    image: postgres:16-alpine
-    container_name: hr-orchestrator-postgres
+    image: postgis/postgis:16-3.4-alpine
+    container_name: hr-orchestrator-postgis
     environment:
       - POSTGRES_DB=hr_orchestrator
       - POSTGRES_USER=hr_user
@@ -16,6 +16,17 @@ services:
       timeout: 5s
       retries: 5
 
+  redis:
+    image: redis:7-alpine
+    container_name: hr-orchestrator-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   backend:
     build:
       context: ..
@@ -25,6 +36,7 @@ services:
       - "8000:8000"
     environment:
       - DATABASE_URL=postgresql+psycopg2://hr_user:${POSTGRES_PASSWORD:-hr_local_dev_password}@postgres:5432/hr_orchestrator
+      - REDIS_URL=redis://redis:6379/0
       - JWT_SECRET_KEY=${JWT_SECRET_KEY:-change-this-in-production}
       - CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
       - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
@@ -37,6 +49,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      redis:
+        condition: service_healthy
 
   frontend:
     build:
@@ -46,7 +60,8 @@ services:
     ports:
       - "5173:80"
     depends_on:
-      - backend
+      backend:
+        condition: service_started
 
 volumes:
   hr_pg_data:

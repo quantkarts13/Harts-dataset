@@ -134,6 +134,10 @@ class CampaignScope(Base):
     age_band: Mapped[str | None] = mapped_column(String(32), nullable=True)
     eligible: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     max_spend_usd: Mapped[float | None] = mapped_column(Float, nullable=True)
+    latitude: Mapped[float | None] = mapped_column(Float, nullable=True)
+    longitude: Mapped[float | None] = mapped_column(Float, nullable=True)
+    radius_km: Mapped[float] = mapped_column(Float, default=25.0, nullable=False)
+    geom_wkt: Mapped[str | None] = mapped_column(String(128), nullable=True)
 
 
 class AdVariant(Base):
@@ -334,3 +338,4 @@ class AuditLog(Base):
     resource_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
     details_json: Mapped[dict] = mapped_column(JSON, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+

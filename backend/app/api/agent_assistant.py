@@ -12,6 +12,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from ..core.cache import cache
 from ..core.permissions import AuthContext, require_permission
 from ..db.session import get_db
 from ..models.entities import (
@@ -249,6 +250,8 @@ def assistant_chat(
         details={"task_type": task.task_type, "status": task.status},
     )
     db.commit()
+    cache.set_task_state(task.id, {"status": task.status, "tools": task.tools_selected_json})
+    cache.delete(f"org_dashboard:{ctx.organization.id}")
 
     return {
         "conversation_id": conv.id,
@@ -501,4 +504,6 @@ def decide_approval(
         details={"budget_impact_usd": approval.budget_impact_usd, "note": payload.review_note},
     )
     db.commit()
+    cache.delete(f"org_dashboard:{ctx.organization.id}")
     return {"id": approval.id, "status": approval.status}
+

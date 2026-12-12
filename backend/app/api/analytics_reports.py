@@ -13,6 +13,7 @@ from reportlab.lib.pagesizes import letter
 from reportlab.pdfgen import canvas
 from sqlalchemy.orm import Session
 
+from ..core.cache import cache
 from ..core.config import COMPETITION_CODE_DIR
 from ..core.permissions import AuthContext, require_permission
 from ..db.session import get_db
@@ -36,6 +37,10 @@ def get_org_dashboard(
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     org_id = ctx.organization.id
+    cache_key = f"org_dashboard:{org_id}"
+    cached = cache.get_json(cache_key)
+    if cached is not None:
+        return cached
     campaigns = db.query(Campaign).filter(Campaign.organization_id == org_id).all()
     tasks = (
         db.query(AgentTask)
@@ -69,7 +74,7 @@ def get_org_dashboard(
     allocated_budget = round(sum(c.allocated_budget_usd for c in active_campaigns), 2)
     completed_tasks = [t for t in tasks if t.status in {"completed", "awaiting_approval"}]
 
-    return {
+    payload = {
         "kpis": {
             "total_campaigns": len(campaigns),
             "active_campaigns": len(active_campaigns),
@@ -113,6 +118,8 @@ def get_org_dashboard(
             for l in recent_logs
         ],
     }
+    cache.set_json(cache_key, payload, ttl_seconds=45)
+    return payload
 
 
 @router.get("/analytics/overview")
@@ -282,3 +289,4 @@ def export_pdf_report(
         media_type="application/pdf",
         headers={"Content-Disposition": f'attachment; filename="{ctx.organization.slug}-executive-report.pdf"'},
     )
+

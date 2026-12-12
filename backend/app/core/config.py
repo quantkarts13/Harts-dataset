@@ -52,9 +52,13 @@ class Settings:
     STRIPE_SECRET_KEY: str = os.getenv("STRIPE_SECRET_KEY", "")
     STRIPE_WEBHOOK_SECRET: str = os.getenv("STRIPE_WEBHOOK_SECRET", "")
 
+    # Redis (caching, session revocation, task queue state)
+    REDIS_URL: str = os.getenv("REDIS_URL", "redis://localhost:6379/0")
+
 
 settings = Settings()
 settings.UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 if settings.DATABASE_URL.startswith("sqlite:///"):
     sqlite_path = Path(settings.DATABASE_URL.replace("sqlite:///", "", 1))
     sqlite_path.parent.mkdir(parents=True, exist_ok=True)
+

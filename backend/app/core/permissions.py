@@ -143,3 +143,4 @@ def require_permission(permission: str) -> Callable[[AuthContext], AuthContext]:
         return ctx
 
     return _checker
+

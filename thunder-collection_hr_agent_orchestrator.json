@@ -1,0 +1,325 @@
+{
+  "clientName": "Thunder Client",
+  "collectionName": "H&R Agent Orchestrator B2B SaaS",
+  "dateExported": "2026-12-13T02:42:00.000Z",
+  "version": "1.2",
+  "folders": [
+    { "_id": "fld-sys", "name": "1. System & Health", "containerId": "", "sortNum": 10000 },
+    { "_id": "fld-auth", "name": "2. Auth & Sessions", "containerId": "", "sortNum": 20000 },
+    { "_id": "fld-org", "name": "3. Organizations & Team", "containerId": "", "sortNum": 30000 },
+    { "_id": "fld-camp", "name": "4. Campaigns & Scopes", "containerId": "", "sortNum": 40000 },
+    { "_id": "fld-geo", "name": "5. PostGIS & Geospatial", "containerId": "", "sortNum": 50000 },
+    { "_id": "fld-ai", "name": "6. H&R AI Assistant & Approvals", "containerId": "", "sortNum": 60000 },
+    { "_id": "fld-data", "name": "7. Creatives, Evidence & Experiments", "containerId": "", "sortNum": 70000 },
+    { "_id": "fld-rep", "name": "8. Analytics, Reports & Billing", "containerId": "", "sortNum": 80000 },
+    { "_id": "fld-compat", "name": "9. Archive /api Compatibility", "containerId": "", "sortNum": 90000 }
+  ],
+  "requests": [
+    {
+      "_id": "req-health-v1",
+      "colId": "hr-saas",
+      "containerId": "fld-sys",
+      "name": "SaaS Health (DB + PostGIS + Redis)",
+      "url": "{{baseUrl}}/api/v1/health",
+      "method": "GET",
+      "sortNum": 10000
+    },
+    {
+      "_id": "req-register",
+      "colId": "hr-saas",
+      "containerId": "fld-auth",
+      "name": "Register Organization & Owner",
+      "url": "{{baseUrl}}/api/v1/auth/register",
+      "method": "POST",
+      "sortNum": 10000,
+      "headers": [{ "name": "Content-Type", "value": "application/json" }],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"email\": \"founder@karts.test\",\n  \"full_name\": \"Karts Founder\",\n  \"password\": \"StrongPass123!\",\n  \"organization_name\": \"Karts Marketing\",\n  \"industry\": \"E-commerce\",\n  \"seed_demo_campaigns\": true\n}"
+      }
+    },
+    {
+      "_id": "req-login",
+      "colId": "hr-saas",
+      "containerId": "fld-auth",
+      "name": "Login (JWT + Refresh)",
+      "url": "{{baseUrl}}/api/v1/auth/login",
+      "method": "POST",
+      "sortNum": 20000,
+      "headers": [{ "name": "Content-Type", "value": "application/json" }],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"email\": \"founder@karts.test\",\n  \"password\": \"StrongPass123!\"\n}"
+      }
+    },
+    {
+      "_id": "req-me",
+      "colId": "hr-saas",
+      "containerId": "fld-auth",
+      "name": "Get Current User & Org",
+      "url": "{{baseUrl}}/api/v1/auth/me",
+      "method": "GET",
+      "sortNum": 30000,
+      "headers": [{ "name": "Authorization", "value": "Bearer {{accessToken}}" }]
+    },
+    {
+      "_id": "req-refresh",
+      "colId": "hr-saas",
+      "containerId": "fld-auth",
+      "name": "Refresh Access Token",
+      "url": "{{baseUrl}}/api/v1/auth/refresh",
+      "method": "POST",
+      "sortNum": 40000,
+      "headers": [{ "name": "Content-Type", "value": "application/json" }],
+      "body": { "type": "json", "raw": "{\n  \"refresh_token\": \"{{refreshToken}}\"\n}" }
+    },
+    {
+      "_id": "req-org-current",
+      "colId": "hr-saas",
+      "containerId": "fld-org",
+      "name": "Get Current Organization",
+      "url": "{{baseUrl}}/api/v1/organizations/current",
+      "method": "GET",
+      "sortNum": 10000,
+      "headers": [{ "name": "Authorization", "value": "Bearer {{accessToken}}" }]
+    },
+    {
+      "_id": "req-team-list",
+      "colId": "hr-saas",
+      "containerId": "fld-org",
+      "name": "List Team Members",
+      "url": "{{baseUrl}}/api/v1/organizations/team",
+      "method": "GET",
+      "sortNum": 20000,
+      "headers": [{ "name": "Authorization", "value": "Bearer {{accessToken}}" }]
+    },
+    {
+      "_id": "req-team-invite",
+      "colId": "hr-saas",
+      "containerId": "fld-org",
+      "name": "Invite Team Member",
+      "url": "{{baseUrl}}/api/v1/organizations/team/invite",
+      "method": "POST",
+      "sortNum": 30000,
+      "headers": [
+        { "name": "Authorization", "value": "Bearer {{accessToken}}" },
+        { "name": "Content-Type", "value": "application/json" }
+      ],
+      "body": { "type": "json", "raw": "{\n  \"email\": \"analyst@karts.test\",\n  \"role\": \"analyst\"\n}" }
+    },
+    {
+      "_id": "req-camp-list",
+      "colId": "hr-saas",
+      "containerId": "fld-camp",
+      "name": "List Campaigns",
+      "url": "{{baseUrl}}/api/v1/campaigns",
+      "method": "GET",
+      "sortNum": 10000,
+      "headers": [{ "name": "Authorization", "value": "Bearer {{accessToken}}" }]
+    },
+    {
+      "_id": "req-camp-create",
+      "colId": "hr-saas",
+      "containerId": "fld-camp",
+      "name": "Create Campaign",
+      "url": "{{baseUrl}}/api/v1/campaigns",
+      "method": "POST",
+      "sortNum": 20000,
+      "headers": [
+        { "name": "Authorization", "value": "Bearer {{accessToken}}" },
+        { "name": "Content-Type", "value": "application/json" }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"name\": \"Q4 Holiday Campaign\",\n  \"objective\": \"cost_per_outcome\",\n  \"success_event\": \"fulfilled_order\",\n  \"budget_usd\": 500\n}"
+      }
+    },
+    {
+      "_id": "req-camp-scope",
+      "colId": "hr-saas",
+      "containerId": "fld-camp",
+      "name": "Add Geo-Tagged Scope",
+      "url": "{{baseUrl}}/api/v1/campaigns/{{campaignId}}/scopes",
+      "method": "POST",
+      "sortNum": 30000,
+      "headers": [
+        { "name": "Authorization", "value": "Bearer {{accessToken}}" },
+        { "name": "Content-Type", "value": "application/json" }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"name\": \"Chicago Mobile\",\n  \"region\": \"Chicago\",\n  \"platform\": \"Facebook\",\n  \"max_spend_usd\": 250,\n  \"radius_km\": 35\n}"
+      }
+    },
+    {
+      "_id": "req-geo-markets",
+      "colId": "hr-saas",
+      "containerId": "fld-geo",
+      "name": "List PostGIS Markets & Scopes",
+      "url": "{{baseUrl}}/api/v1/geo/markets",
+      "method": "GET",
+      "sortNum": 10000,
+      "headers": [{ "name": "Authorization", "value": "Bearer {{accessToken}}" }]
+    },
+    {
+      "_id": "req-geo-nearby",
+      "colId": "hr-saas",
+      "containerId": "fld-geo",
+      "name": "Find Nearby Scopes (Boston)",
+      "url": "{{baseUrl}}/api/v1/geo/nearby-scopes?latitude=42.3601&longitude=-71.0589&max_distance_km=100",
+      "method": "GET",
+      "sortNum": 20000,
+      "headers": [{ "name": "Authorization", "value": "Bearer {{accessToken}}" }]
+    },
+    {
+      "_id": "req-geo-overlap",
+      "colId": "hr-saas",
+      "containerId": "fld-geo",
+      "name": "Check Market Overlap",
+      "url": "{{baseUrl}}/api/v1/geo/overlap-check",
+      "method": "POST",
+      "sortNum": 30000,
+      "headers": [
+        { "name": "Authorization", "value": "Bearer {{accessToken}}" },
+        { "name": "Content-Type", "value": "application/json" }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"latitude\": 42.37,\n  \"longitude\": -71.06,\n  \"radius_km\": 25\n}"
+      }
+    },
+    {
+      "_id": "req-ai-chat",
+      "colId": "hr-saas",
+      "containerId": "fld-ai",
+      "name": "H&R AI Assistant Chat",
+      "url": "{{baseUrl}}/api/v1/agent/assistant/chat",
+      "method": "POST",
+      "sortNum": 10000,
+      "headers": [
+        { "name": "Authorization", "value": "Bearer {{accessToken}}" },
+        { "name": "Content-Type", "value": "application/json" }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"campaign_id\": \"{{campaignId}}\",\n  \"message\": \"Optimize my advertising budget.\"\n}"
+      }
+    },
+    {
+      "_id": "req-ai-approvals",
+      "colId": "hr-saas",
+      "containerId": "fld-ai",
+      "name": "List Pending Approvals",
+      "url": "{{baseUrl}}/api/v1/agent/approvals?status=pending",
+      "method": "GET",
+      "sortNum": 20000,
+      "headers": [{ "name": "Authorization", "value": "Bearer {{accessToken}}" }]
+    },
+    {
+      "_id": "req-creatives",
+      "colId": "hr-saas",
+      "containerId": "fld-data",
+      "name": "List Creative Assets",
+      "url": "{{baseUrl}}/api/v1/creatives",
+      "method": "GET",
+      "sortNum": 10000,
+      "headers": [{ "name": "Authorization", "value": "Bearer {{accessToken}}" }]
+    },
+    {
+      "_id": "req-evidence",
+      "colId": "hr-saas",
+      "containerId": "fld-data",
+      "name": "List Evidence Records",
+      "url": "{{baseUrl}}/api/v1/evidence",
+      "method": "GET",
+      "sortNum": 20000,
+      "headers": [{ "name": "Authorization", "value": "Bearer {{accessToken}}" }]
+    },
+    {
+      "_id": "req-experiments",
+      "colId": "hr-saas",
+      "containerId": "fld-data",
+      "name": "List A/B Experiments",
+      "url": "{{baseUrl}}/api/v1/experiments",
+      "method": "GET",
+      "sortNum": 30000,
+      "headers": [{ "name": "Authorization", "value": "Bearer {{accessToken}}" }]
+    },
+    {
+      "_id": "req-dash",
+      "colId": "hr-saas",
+      "containerId": "fld-rep",
+      "name": "Organization Dashboard (Redis Cached)",
+      "url": "{{baseUrl}}/api/v1/analytics/dashboard",
+      "method": "GET",
+      "sortNum": 10000,
+      "headers": [{ "name": "Authorization", "value": "Bearer {{accessToken}}" }]
+    },
+    {
+      "_id": "req-csv",
+      "colId": "hr-saas",
+      "containerId": "fld-rep",
+      "name": "Export CSV Report",
+      "url": "{{baseUrl}}/api/v1/reports/export.csv",
+      "method": "GET",
+      "sortNum": 20000,
+      "headers": [{ "name": "Authorization", "value": "Bearer {{accessToken}}" }]
+    },
+    {
+      "_id": "req-pdf",
+      "colId": "hr-saas",
+      "containerId": "fld-rep",
+      "name": "Export PDF Report",
+      "url": "{{baseUrl}}/api/v1/reports/export.pdf",
+      "method": "GET",
+      "sortNum": 30000,
+      "headers": [{ "name": "Authorization", "value": "Bearer {{accessToken}}" }]
+    },
+    {
+      "_id": "req-billing",
+      "colId": "hr-saas",
+      "containerId": "fld-rep",
+      "name": "Get Subscription & Plans",
+      "url": "{{baseUrl}}/api/v1/billing/subscription",
+      "method": "GET",
+      "sortNum": 40000,
+      "headers": [{ "name": "Authorization", "value": "Bearer {{accessToken}}" }]
+    },
+    {
+      "_id": "req-compat-health",
+      "colId": "hr-saas",
+      "containerId": "fld-compat",
+      "name": "Legacy /api/health",
+      "url": "{{baseUrl}}/api/health",
+      "method": "GET",
+      "sortNum": 10000
+    },
+    {
+      "_id": "req-compat-dash",
+      "colId": "hr-saas",
+      "containerId": "fld-compat",
+      "name": "Legacy /api/dashboard",
+      "url": "{{baseUrl}}/api/dashboard",
+      "method": "GET",
+      "sortNum": 20000
+    },
+    {
+      "_id": "req-compat-perf",
+      "colId": "hr-saas",
+      "containerId": "fld-compat",
+      "name": "Legacy /api/performance",
+      "url": "{{baseUrl}}/api/performance",
+      "method": "GET",
+      "sortNum": 30000
+    }
+  ],
+  "settings": {
+    "envId": "env-local",
+    "variables": [
+      { "name": "baseUrl", "value": "http://127.0.0.1:8000" },
+      { "name": "accessToken", "value": "" },
+      { "name": "refreshToken", "value": "" },
+      { "name": "campaignId", "value": "" }
+    ]
+  }
+}

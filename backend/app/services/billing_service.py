@@ -145,3 +145,4 @@ def change_plan(
         db.add(invoice)
 
     return sub, invoice
+
