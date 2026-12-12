@@ -55,3 +55,4 @@ def run_evaluation(sample_limit: int = Query(default=15, ge=1, le=50)) -> dict[s
         **snapshot,
         "verdicts": (summary_only.get("verdicts") or [])[:100],
     }
+

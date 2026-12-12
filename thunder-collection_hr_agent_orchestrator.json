@@ -12,7 +12,8 @@
     { "_id": "fld-ai", "name": "6. H&R AI Assistant & Approvals", "containerId": "", "sortNum": 60000 },
     { "_id": "fld-data", "name": "7. Creatives, Evidence & Experiments", "containerId": "", "sortNum": 70000 },
     { "_id": "fld-rep", "name": "8. Analytics, Reports & Billing", "containerId": "", "sortNum": 80000 },
-    { "_id": "fld-compat", "name": "9. Archive /api Compatibility", "containerId": "", "sortNum": 90000 }
+    { "_id": "fld-compat", "name": "9. Archive /api Compatibility", "containerId": "", "sortNum": 90000 },
+    { "_id": "fld-harts", "name": "10. Harts Dataset & Lakehouse", "containerId": "", "sortNum": 100000 }
   ],
   "requests": [
     {
@@ -311,6 +312,122 @@
       "url": "{{baseUrl}}/api/performance",
       "method": "GET",
       "sortNum": 30000
+    },
+    {
+      "_id": "req-harts-overview",
+      "colId": "hr-saas",
+      "containerId": "fld-harts",
+      "name": "Harts Overview & FinOps",
+      "url": "{{baseUrl}}/api/v1/harts/overview",
+      "method": "GET",
+      "sortNum": 10000,
+      "headers": [{ "name": "Authorization", "value": "Bearer {{accessToken}}" }]
+    },
+    {
+      "_id": "req-harts-sources",
+      "colId": "hr-saas",
+      "containerId": "fld-harts",
+      "name": "List Data Sources",
+      "url": "{{baseUrl}}/api/v1/harts/sources",
+      "method": "GET",
+      "sortNum": 20000,
+      "headers": [{ "name": "Authorization", "value": "Bearer {{accessToken}}" }]
+    },
+    {
+      "_id": "req-harts-source-create",
+      "colId": "hr-saas",
+      "containerId": "fld-harts",
+      "name": "Create Data Source",
+      "url": "{{baseUrl}}/api/v1/harts/sources",
+      "method": "POST",
+      "sortNum": 30000,
+      "headers": [
+        { "name": "Authorization", "value": "Bearer {{accessToken}}" },
+        { "name": "Content-Type", "value": "application/json" }
+      ],
+      "body": { "type": "json", "raw": "{\n  \"name\": \"Sales SQLite\",\n  \"connector_type\": \"sqlite\",\n  \"config\": { \"path\": \"./sample.db\" }\n}" }
+    },
+    {
+      "_id": "req-harts-datasets",
+      "colId": "hr-saas",
+      "containerId": "fld-harts",
+      "name": "List Datasets",
+      "url": "{{baseUrl}}/api/v1/harts/datasets",
+      "method": "GET",
+      "sortNum": 40000,
+      "headers": [{ "name": "Authorization", "value": "Bearer {{accessToken}}" }]
+    },
+    {
+      "_id": "req-harts-profile",
+      "colId": "hr-saas",
+      "containerId": "fld-harts",
+      "name": "Run Dataset EDA Profile",
+      "url": "{{baseUrl}}/api/v1/harts/datasets/{{datasetId}}/profile",
+      "method": "POST",
+      "sortNum": 50000,
+      "headers": [{ "name": "Authorization", "value": "Bearer {{accessToken}}" }]
+    },
+    {
+      "_id": "req-harts-quality",
+      "colId": "hr-saas",
+      "containerId": "fld-harts",
+      "name": "Run 8-Dim Quality Assessment",
+      "url": "{{baseUrl}}/api/v1/harts/datasets/{{datasetId}}/quality",
+      "method": "POST",
+      "sortNum": 60000,
+      "headers": [{ "name": "Authorization", "value": "Bearer {{accessToken}}" }]
+    },
+    {
+      "_id": "req-harts-security",
+      "colId": "hr-saas",
+      "containerId": "fld-harts",
+      "name": "Run Security & Quarantine Scan",
+      "url": "{{baseUrl}}/api/v1/harts/datasets/{{datasetId}}/security-scan",
+      "method": "POST",
+      "sortNum": 70000,
+      "headers": [{ "name": "Authorization", "value": "Bearer {{accessToken}}" }]
+    },
+    {
+      "_id": "req-harts-clean",
+      "colId": "hr-saas",
+      "containerId": "fld-harts",
+      "name": "Clean Dataset to Silver",
+      "url": "{{baseUrl}}/api/v1/harts/datasets/{{datasetId}}/clean",
+      "method": "POST",
+      "sortNum": 80000,
+      "headers": [
+        { "name": "Authorization", "value": "Bearer {{accessToken}}" },
+        { "name": "Content-Type", "value": "application/json" }
+      ],
+      "body": { "type": "json", "raw": "{\n  \"operations\": [\"trim_whitespace\", \"deduplicate\", \"impute_missing\"],\n  \"target_layer\": \"silver\"\n}" }
+    },
+    {
+      "_id": "req-harts-wh-query",
+      "colId": "hr-saas",
+      "containerId": "fld-harts",
+      "name": "Execute DuckDB Warehouse SQL",
+      "url": "{{baseUrl}}/api/v1/harts/warehouse/query",
+      "method": "POST",
+      "sortNum": 90000,
+      "headers": [
+        { "name": "Authorization", "value": "Bearer {{accessToken}}" },
+        { "name": "Content-Type", "value": "application/json" }
+      ],
+      "body": { "type": "json", "raw": "{\n  \"sql\": \"SELECT * FROM fact_sales LIMIT 20\",\n  \"limit\": 50\n}" }
+    },
+    {
+      "_id": "req-harts-orch",
+      "colId": "hr-saas",
+      "containerId": "fld-harts",
+      "name": "Run 21-Agent Orchestrator",
+      "url": "{{baseUrl}}/api/v1/harts/orchestrate",
+      "method": "POST",
+      "sortNum": 100000,
+      "headers": [
+        { "name": "Authorization", "value": "Bearer {{accessToken}}" },
+        { "name": "Content-Type", "value": "application/json" }
+      ],
+      "body": { "type": "json", "raw": "{\n  \"instruction\": \"Profile, check quality, scan security anomalies, clean to silver, and publish to warehouse\",\n  \"dataset_ids\": [],\n  \"auto_approve\": true\n}" }
     }
   ],
   "settings": {
@@ -319,7 +436,9 @@
       { "name": "baseUrl", "value": "http://127.0.0.1:8000" },
       { "name": "accessToken", "value": "" },
       { "name": "refreshToken", "value": "" },
-      { "name": "campaignId", "value": "" }
+      { "name": "campaignId", "value": "" },
+      { "name": "datasetId", "value": "" }
     ]
   }
 }
+

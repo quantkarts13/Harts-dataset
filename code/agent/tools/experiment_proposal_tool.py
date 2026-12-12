@@ -74,3 +74,4 @@ def build_experiment_proposal_tool() -> RegisteredTool:
         output_model=ProposalOutput,
         handler=_handle,
     )
+

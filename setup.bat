@@ -64,3 +64,4 @@ echo.
 echo Setup complete! Run start.bat to launch the platform.
 pause
 endlocal
+

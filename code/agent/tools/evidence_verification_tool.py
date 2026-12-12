@@ -85,3 +85,4 @@ def build_evidence_verification_tool() -> RegisteredTool:
         output_model=VerificationOutput,
         handler=_handle,
     )
+

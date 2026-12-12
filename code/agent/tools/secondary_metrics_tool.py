@@ -109,3 +109,4 @@ def build_secondary_metrics_tool() -> RegisteredTool:
         output_model=SecondaryOutput,
         handler=_handle,
     )
+

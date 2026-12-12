@@ -29,3 +29,4 @@ def evaluate_ml_pipeline() -> dict:
 
 if __name__ == "__main__":
     print(json.dumps(evaluate_ml_pipeline(), indent=2))
+

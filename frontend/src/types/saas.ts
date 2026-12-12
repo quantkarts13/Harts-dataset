@@ -75,3 +75,4 @@ export interface ApprovalItem {
   review_note?: string | null;
   created_at: string;
 }
+

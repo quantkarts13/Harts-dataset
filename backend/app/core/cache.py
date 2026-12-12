@@ -109,3 +109,4 @@ class CacheManager:
 
 
 cache = CacheManager(settings.REDIS_URL)
+

@@ -131,3 +131,4 @@ def find_nearby_scopes(
         "query_point": {"latitude": latitude, "longitude": longitude, "max_distance_km": max_distance_km},
         "matches": matches,
     }
+

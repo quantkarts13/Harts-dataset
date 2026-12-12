@@ -21,6 +21,7 @@ from .api import (
     evidence,
     experiments,
     geo,
+    harts,
     organizations,
 )
 from .core.cache import cache
@@ -107,6 +108,7 @@ for router in [
     agent_assistant.router,
     analytics_reports.router,
     billing_integrations.router,
+    harts.router,
 ]:
     app.include_router(router, prefix=settings.API_PREFIX)
 

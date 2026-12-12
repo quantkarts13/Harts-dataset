@@ -133,3 +133,4 @@ export function LegalPublicPage({ mode }: { mode: 'terms' | 'privacy' }) {
     </PublicShell>
   );
 }
+

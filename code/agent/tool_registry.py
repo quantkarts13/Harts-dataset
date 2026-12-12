@@ -140,3 +140,4 @@ class ToolRegistry:
                 summary=f"Tool '{tool_name}' failed: {exc}",
                 error=str(exc),
             )
+

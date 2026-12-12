@@ -117,3 +117,4 @@ def build_creative_tool() -> RegisteredTool:
         output_model=CreativeOutput,
         handler=_handle,
     )
+

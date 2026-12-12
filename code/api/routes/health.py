@@ -108,3 +108,4 @@ def update_settings(payload: SettingsUpdateRequest) -> dict[str, Any]:
         "ollama_reachable": provider_health.get("reachable", False),
         "model_available": provider_health.get("model_available", False),
     }
+

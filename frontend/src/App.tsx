@@ -32,6 +32,14 @@ import { AnalyticsReportsPage } from './pages/analytics/AnalyticsReportsPage';
 import { TeamPage } from './pages/settings/TeamPage';
 import { BillingPage } from './pages/billing/BillingPage';
 import { SettingsPage } from './pages/settings/SettingsPage';
+import { HartsOverviewPage } from './pages/harts/HartsOverviewPage';
+import { HartsSourcesPage } from './pages/harts/HartsSourcesPage';
+import { HartsExplorerPage } from './pages/harts/HartsExplorerPage';
+import { HartsQualitySecurityPage } from './pages/harts/HartsQualitySecurityPage';
+import { HartsWorkbenchPage } from './pages/harts/HartsWorkbenchPage';
+import { HartsLakehousePage } from './pages/harts/HartsLakehousePage';
+import { HartsGovernancePage } from './pages/harts/HartsGovernancePage';
+import { HartsAIWorkspacePage } from './pages/harts/HartsAIWorkspacePage';
 
 const queryClient = new QueryClient();
 
@@ -80,6 +88,16 @@ export default function App() {
               <Route path="/app/billing" element={<ProtectedRoute><BillingPage /></ProtectedRoute>} />
               <Route path="/app/settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
 
+              {/* Harts Dataset: Lakehouse, Warehouse & 21-Agent Data Engineering */}
+              <Route path="/app/harts/overview" element={<ProtectedRoute><HartsOverviewPage /></ProtectedRoute>} />
+              <Route path="/app/harts/ai-workspace" element={<ProtectedRoute><HartsAIWorkspacePage /></ProtectedRoute>} />
+              <Route path="/app/harts/sources" element={<ProtectedRoute><HartsSourcesPage /></ProtectedRoute>} />
+              <Route path="/app/harts/explorer" element={<ProtectedRoute><HartsExplorerPage /></ProtectedRoute>} />
+              <Route path="/app/harts/quality-security" element={<ProtectedRoute><HartsQualitySecurityPage /></ProtectedRoute>} />
+              <Route path="/app/harts/workbench" element={<ProtectedRoute><HartsWorkbenchPage /></ProtectedRoute>} />
+              <Route path="/app/harts/lakehouse" element={<ProtectedRoute><HartsLakehousePage /></ProtectedRoute>} />
+              <Route path="/app/harts/governance" element={<ProtectedRoute><HartsGovernancePage /></ProtectedRoute>} />
+
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </BrowserRouter>
@@ -88,3 +106,4 @@ export default function App() {
     </QueryClientProvider>
   );
 }
+

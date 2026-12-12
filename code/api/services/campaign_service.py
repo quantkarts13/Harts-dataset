@@ -496,3 +496,4 @@ def get_evaluation_summary(run_if_missing: bool = True) -> dict[str, Any]:
     }
     save_evaluation_snapshot(snapshot)
     return {**snapshot, "verdicts": verdicts}
+

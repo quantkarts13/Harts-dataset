@@ -16,3 +16,4 @@ services:
         value: "/tmp/app_state.sqlite"
       - key: CORS_ORIGINS
         value: "https://your-site.pages.dev,http://localhost:5173"
+

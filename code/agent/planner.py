@@ -192,3 +192,4 @@ class InvestigationPlanner:
                 source="fallback_after_llm_error",
                 note_prefix=f"Ollama planning error ({exc}); deterministic gap fallback: ",
             )
+

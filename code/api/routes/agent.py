@@ -155,3 +155,4 @@ def get_agent_run_trace(run_id: str) -> dict[str, Any]:
         "error": run.get("error"),
         "steps": steps,
     }
+

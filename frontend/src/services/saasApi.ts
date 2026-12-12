@@ -177,3 +177,53 @@ export const saasApi = {
   connectIntegration: (body: any) => apiRequest('/integrations', { method: 'POST', body: JSON.stringify(body) }),
   disconnectIntegration: (id: string) => apiRequest(`/integrations/${id}`, { method: 'DELETE' }),
 };
+
+export const hartsApi = {
+  overview: () => apiRequest<any>('/harts/overview'),
+  resolveAlert: (id: string) => apiRequest(`/harts/monitoring/alerts/${id}/resolve`, { method: 'POST' }),
+  connectors: () => apiRequest<any>('/harts/connectors'),
+  sources: () => apiRequest<any>('/harts/sources'),
+  createSource: (body: any) => apiRequest<any>('/harts/sources', { method: 'POST', body: JSON.stringify(body) }),
+  testSource: (id: string) => apiRequest<any>(`/harts/sources/${id}/test`, { method: 'POST' }),
+  ingestSource: (id: string, body: any) => apiRequest<any>(`/harts/sources/${id}/ingest`, { method: 'POST', body: JSON.stringify(body) }),
+  deleteSource: (id: string) => apiRequest<any>(`/harts/sources/${id}`, { method: 'DELETE' }),
+  datasets: (layer = '') => apiRequest<any>(`/harts/datasets${layer ? `?layer=${layer}` : ''}`),
+  uploadDataset: (formData: FormData) => apiRequest<any>('/harts/datasets/upload', { method: 'POST', body: formData }),
+  datasetDetail: (id: string) => apiRequest<any>(`/harts/datasets/${id}`),
+  datasetPreview: (id: string, limit = 50, versionId?: string) =>
+    apiRequest<any>(`/harts/datasets/${id}/preview?limit=${limit}${versionId ? `&version_id=${versionId}` : ''}`),
+  exportDataset: (id: string, fmt: string, filename: string) => apiDownload(`/harts/datasets/${id}/export?fmt=${fmt}`, filename),
+  rollbackDataset: (id: string, targetVersionId: string) =>
+    apiRequest<any>(`/harts/datasets/${id}/rollback`, { method: 'POST', body: JSON.stringify({ target_version_id: targetVersionId }) }),
+  runProfile: (id: string) => apiRequest<any>(`/harts/datasets/${id}/profile`, { method: 'POST' }),
+  getProfile: (id: string) => apiRequest<any>(`/harts/datasets/${id}/profile`),
+  runQuality: (id: string) => apiRequest<any>(`/harts/datasets/${id}/quality`, { method: 'POST' }),
+  getQuality: (id: string) => apiRequest<any>(`/harts/datasets/${id}/quality`),
+  runSecurityScan: (id: string) => apiRequest<any>(`/harts/datasets/${id}/security-scan`, { method: 'POST' }),
+  getSecurity: (id: string) => apiRequest<any>(`/harts/datasets/${id}/security`),
+  resolveQuarantine: (id: string, action: string) =>
+    apiRequest<any>(`/harts/quarantine/${id}/resolve`, { method: 'POST', body: JSON.stringify({ action }) }),
+  runPrivacyScan: (id: string, applyMasking = false) =>
+    apiRequest<any>(`/harts/datasets/${id}/privacy-scan`, { method: 'POST', body: JSON.stringify({ apply_masking: applyMasking }) }),
+  cleanDataset: (id: string, operations: string[], targetLayer = 'silver') =>
+    apiRequest<any>(`/harts/datasets/${id}/clean`, { method: 'POST', body: JSON.stringify({ operations, target_layer: targetLayer }) }),
+  transformDataset: (id: string, steps: any[], targetLayer = 'gold') =>
+    apiRequest<any>(`/harts/datasets/${id}/transform`, { method: 'POST', body: JSON.stringify({ steps, target_layer: targetLayer }) }),
+  integrateDatasets: (body: any) => apiRequest<any>('/harts/datasets/integrate', { method: 'POST', body: JSON.stringify(body) }),
+  pipelines: () => apiRequest<any>('/harts/pipelines'),
+  createPipeline: (body: any) => apiRequest<any>('/harts/pipelines', { method: 'POST', body: JSON.stringify(body) }),
+  runPipeline: (id: string, datasetId: string) =>
+    apiRequest<any>(`/harts/pipelines/${id}/run?dataset_id=${encodeURIComponent(datasetId)}`, { method: 'POST' }),
+  warehouseTables: () => apiRequest<any>('/harts/warehouse/tables'),
+  publishWarehouse: (body: any) => apiRequest<any>('/harts/warehouse/publish', { method: 'POST', body: JSON.stringify(body) }),
+  queryWarehouse: (sql: string, limit = 200) =>
+    apiRequest<any>('/harts/warehouse/query', { method: 'POST', body: JSON.stringify({ sql, limit }) }),
+  lineage: () => apiRequest<any>('/harts/lineage'),
+  policies: () => apiRequest<any>('/harts/governance/policies'),
+  createPolicy: (body: any) => apiRequest<any>('/harts/governance/policies', { method: 'POST', body: JSON.stringify(body) }),
+  agentCatalog: () => apiRequest<any>('/harts/agents/catalog'),
+  orchestrate: (body: any) => apiRequest<any>('/harts/orchestrate', { method: 'POST', body: JSON.stringify(body) }),
+  orchestrateRuns: () => apiRequest<any>('/harts/orchestrate/runs'),
+  approveOrchestrateRun: (id: string) => apiRequest<any>(`/harts/orchestrate/runs/${id}/approve`, { method: 'POST' }),
+};
+

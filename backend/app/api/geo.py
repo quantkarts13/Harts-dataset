@@ -102,3 +102,4 @@ def check_market_overlap(
         "overlap_count": len(overlapping),
         "overlapping_scopes": overlapping,
     }
+

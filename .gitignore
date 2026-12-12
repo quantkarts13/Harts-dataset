@@ -11,6 +11,7 @@ chat_transcript.zip
 code/data/
 backend/data/
 backend/uploads/
+backend/lakehouse/
 
 # Frontend dependencies and build artifacts
 frontend/node_modules/

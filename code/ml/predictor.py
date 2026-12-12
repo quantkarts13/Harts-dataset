@@ -125,3 +125,4 @@ def predict_candidates_advisory(
         "predictions": predictions,
         "anomalies": anomalies,
     }
+

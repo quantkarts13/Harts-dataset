@@ -61,3 +61,4 @@ Because free cloud tiers provide ~512 MB RAM and 0.1 vCPU, **they cannot host a 
 
 ### Persistence Limitation on Free Hosted Backend
 Render Free Web Services use an **ephemeral filesystem**. New interactive agent runs stored in `/tmp/app_state.sqlite` persist while the container stays awake, but **reset whenever the instance sleeps/restarts or redeploys**. The 500 scored requests, 30 campaign briefs, and ML artifacts are baked read-only into the container image and always remain available.
+

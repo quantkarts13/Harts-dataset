@@ -342,3 +342,4 @@ def get_latest_evaluation_snapshot(db_path: Path | None = None) -> dict[str, Any
         payload = json.loads(row["snapshot_json"])
         payload["snapshot_created_at"] = row["created_at"]
         return payload
+

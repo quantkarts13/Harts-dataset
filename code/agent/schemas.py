@@ -141,3 +141,4 @@ class AgentDecisionResult(BaseModel):
     ml_insights: dict[str, Any] = Field(default_factory=dict)
     evaluation: dict[str, Any] = Field(default_factory=dict)
     steps: list[InvestigationStep] = Field(default_factory=list)
+

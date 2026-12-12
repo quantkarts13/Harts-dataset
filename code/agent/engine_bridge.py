@@ -58,3 +58,4 @@ def load_dataset_cached() -> tuple[list[dict[str, Any]], dict[str, Any]]:
                         break
     data["briefs_by_campaign"] = briefs_by_campaign
     return requests, data
+

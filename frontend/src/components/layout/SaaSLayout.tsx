@@ -7,16 +7,22 @@ import {
   CreditCard,
   Database,
   FlaskConical,
+  GitBranch,
   HelpCircle,
   Image as ImageIcon,
+  Layers,
   LayoutDashboard,
   LogOut,
   Megaphone,
   Menu,
   MessageSquareCode,
+  Server,
   Settings,
+  ShieldAlert,
   Sparkles,
+  Table,
   Users,
+  Workflow,
   X,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
@@ -34,6 +40,17 @@ const NAV_ITEMS = [
   { to: '/app/billing', label: 'Billing & Plans', icon: CreditCard },
   { to: '/app/settings', label: 'Settings & Integrations', icon: Settings },
   { to: '/how-it-works', label: 'Help & Docs', icon: HelpCircle },
+];
+
+const HARTS_NAV_ITEMS = [
+  { to: '/app/harts/overview', label: 'Harts Overview', icon: Layers },
+  { to: '/app/harts/ai-workspace', label: 'Harts AI Workspace', icon: Bot },
+  { to: '/app/harts/sources', label: 'Data Sources & Ingest', icon: Database },
+  { to: '/app/harts/explorer', label: 'Explorer & EDA', icon: Table },
+  { to: '/app/harts/quality-security', label: 'Quality, Security & PII', icon: ShieldAlert },
+  { to: '/app/harts/workbench', label: 'Clean, Join & Pipelines', icon: Workflow },
+  { to: '/app/harts/lakehouse', label: 'Lakehouse & SQL Warehouse', icon: Server },
+  { to: '/app/harts/governance', label: 'Catalog & Lineage', icon: GitBranch },
 ];
 
 export function SaaSLayout({ children }: { children: React.ReactNode }) {
@@ -94,6 +111,20 @@ export function SaaSLayout({ children }: { children: React.ReactNode }) {
               <span>{label}</span>
             </NavLink>
           ))}
+          <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.6, color: 'rgba(255,255,255,0.55)', padding: '12px 12px 4px' }}>
+            Harts Dataset
+          </div>
+          {HARTS_NAV_ITEMS.map(({ to, label, icon: Icon }) => (
+            <NavLink
+              key={to}
+              to={to}
+              className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+              onClick={() => setSidebarOpen(false)}
+            >
+              <Icon size={16} />
+              <span>{label}</span>
+            </NavLink>
+          ))}
         </div>
 
         <div className="sidebar-footer-card" style={{ marginTop: 12 }}>
@@ -133,3 +164,4 @@ export function SaaSLayout({ children }: { children: React.ReactNode }) {
     </div>
   );
 }
+

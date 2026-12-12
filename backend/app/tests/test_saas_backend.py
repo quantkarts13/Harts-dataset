@@ -22,13 +22,24 @@ class SaaSPlatformTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
-        os.environ["DATABASE_URL"] = f"sqlite:///{(Path(cls.tmp.name) / 'test_saas.sqlite').as_posix()}"
+        db_url = f"sqlite:///{(Path(cls.tmp.name) / 'test_saas.sqlite').as_posix()}"
+        os.environ["DATABASE_URL"] = db_url
         os.environ["UPLOAD_DIR"] = str(Path(cls.tmp.name) / "uploads")
         os.environ["HOSTED_MODE"] = "true"
 
-        from app.db.session import Base, engine
+        from sqlalchemy import create_engine
+        from sqlalchemy.orm import sessionmaker
+        from app.core.config import settings
+        from app.db import session as db_session
+        from app.db.session import Base
         from app.main import app
-        Base.metadata.create_all(bind=engine)
+
+        settings.DATABASE_URL = db_url
+        db_session.engine.dispose()
+        db_session.engine = create_engine(db_url, connect_args={"check_same_thread": False}, pool_pre_ping=True)
+        db_session.SessionLocal = sessionmaker(bind=db_session.engine, autoflush=False, autocommit=False, expire_on_commit=False)
+
+        Base.metadata.create_all(bind=db_session.engine)
         cls.client = TestClient(app)
 
     @classmethod

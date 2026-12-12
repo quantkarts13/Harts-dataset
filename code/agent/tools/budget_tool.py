@@ -126,3 +126,4 @@ def build_budget_tool() -> RegisteredTool:
         output_model=BudgetOutput,
         handler=_handle,
     )
+

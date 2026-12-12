@@ -31,3 +31,4 @@ class SettingsUpdateRequest(BaseModel):
     max_tool_calls: int | None = Field(default=None, ge=1, le=25)
     max_iterations: int | None = Field(default=None, ge=1, le=20)
     request_timeout_seconds: int | None = Field(default=None, ge=5, le=180)
+

@@ -62,3 +62,4 @@ def performance() -> dict[str, Any]:
 @router.get("/experiments")
 def experiments() -> dict[str, Any]:
     return get_experiments_overview()
+

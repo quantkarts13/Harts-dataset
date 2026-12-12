@@ -150,3 +150,4 @@ class EvidenceManager:
             "evidence_ref_count": len(state.evidence_refs),
             "missing_information": state.missing_information[:6],
         }
+

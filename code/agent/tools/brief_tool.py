@@ -79,3 +79,4 @@ def build_brief_tool() -> RegisteredTool:
         output_model=BriefOutput,
         handler=_handle,
     )
+

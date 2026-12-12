@@ -123,3 +123,4 @@ def build_performance_tool() -> RegisteredTool:
         output_model=PerformanceOutput,
         handler=_handle,
     )
+
