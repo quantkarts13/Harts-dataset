@@ -12,6 +12,7 @@ code/data/
 backend/data/
 backend/uploads/
 backend/lakehouse/
+demo_data/
 
 # Frontend dependencies and build artifacts
 frontend/node_modules/
