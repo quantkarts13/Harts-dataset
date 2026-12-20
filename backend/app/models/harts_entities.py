@@ -421,3 +421,44 @@ class HartsApprovalRequest(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
+
+class HartsRelationalProposal(Base):
+    """Proposed relational schema (single-table or normalized) derived from flat file data."""
+    __tablename__ = "harts_relational_proposals"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    organization_id: Mapped[str] = mapped_column(ForeignKey("organizations.id"), nullable=False, index=True)
+    dataset_id: Mapped[str] = mapped_column(ForeignKey("harts_datasets.id", ondelete="CASCADE"), nullable=False, index=True)
+    dataset_version_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    mode: Mapped[str] = mapped_column(String(32), default="single_table", nullable=False)
+    proposed_tables_json: Mapped[list] = mapped_column(JSON, default=list)
+    relationships_json: Mapped[list] = mapped_column(JSON, default=list)
+    candidate_keys_json: Mapped[dict] = mapped_column(JSON, default=dict)
+    rationale: Mapped[str] = mapped_column(Text, nullable=False)
+    ddl_sql: Mapped[str] = mapped_column(Text, nullable=False)
+    plan_hash: Mapped[str] = mapped_column(String(128), nullable=False, index=True)
+    status: Mapped[str] = mapped_column(String(32), default="draft", nullable=False)
+    approved_by: Mapped[str | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    created_by: Mapped[str] = mapped_column(ForeignKey("users.id"), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class HartsDbMaterialization(Base):
+    """Audit record for transactional loads into PostgreSQL, SQLite, SQL dump, or MongoDB."""
+    __tablename__ = "harts_db_materializations"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    organization_id: Mapped[str] = mapped_column(ForeignKey("organizations.id"), nullable=False, index=True)
+    proposal_id: Mapped[str] = mapped_column(ForeignKey("harts_relational_proposals.id", ondelete="CASCADE"), nullable=False, index=True)
+    dataset_id: Mapped[str] = mapped_column(ForeignKey("harts_datasets.id", ondelete="CASCADE"), nullable=False, index=True)
+    target_type: Mapped[str] = mapped_column(String(32), nullable=False)  # postgresql, sqlite, mongodb, sql_dump
+    target_schema: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    idempotency_key: Mapped[str] = mapped_column(String(128), nullable=False, index=True)
+    table_row_counts_json: Mapped[dict] = mapped_column(JSON, default=dict)
+    rejected_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    status: Mapped[str] = mapped_column(String(32), default="committed", nullable=False)
+    error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    executed_by: Mapped[str] = mapped_column(ForeignKey("users.id"), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+

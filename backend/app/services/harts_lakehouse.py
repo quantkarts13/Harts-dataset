@@ -244,27 +244,10 @@ def _save_new_version(
 
 
 def parse_uploaded_dataframe(filename: str, content: bytes) -> pd.DataFrame:
-    ext = Path(filename).suffix.lower()
-    buf = io.BytesIO(content)
-    if ext == ".csv":
-        return pd.read_csv(buf)
-    if ext in {".xlsx", ".xls"}:
-        return pd.read_excel(buf)
-    if ext == ".json":
-        try:
-            return pd.read_json(buf)
-        except ValueError:
-            buf.seek(0)
-            data = json.loads(buf.read().decode("utf-8"))
-            if isinstance(data, dict):
-                for key in ("data", "records", "rows", "items"):
-                    if isinstance(data.get(key), list):
-                        return pd.json_normalize(data[key])
-                return pd.json_normalize([data])
-            return pd.json_normalize(data)
-    if ext == ".parquet":
-        return pd.read_parquet(buf)
-    raise ValueError(f"Unsupported file format '{ext}'. Supported: .csv, .xlsx, .xls, .json, .parquet")
+    from .harts_file_parser import parse_file_with_metadata
+
+    df, _meta = parse_file_with_metadata(filename, content)
+    return df
 
 
 def ingest_dataframe_to_bronze(

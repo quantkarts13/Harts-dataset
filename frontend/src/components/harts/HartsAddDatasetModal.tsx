@@ -9,7 +9,7 @@ interface HartsAddDatasetButtonProps {
   label?: string;
 }
 
-const SUPPORTED_EXTS = ['.csv', '.xlsx', '.xls', '.json', '.parquet'];
+const SUPPORTED_EXTS = ['.csv', '.tsv', '.txt', '.xlsx', '.xls', '.json', '.parquet'];
 
 export function HartsAddDatasetButton({ onAdded, compact = false, label = 'Add Dataset / DB / Folder' }: HartsAddDatasetButtonProps) {
   const { notify } = useToast();
@@ -167,11 +167,11 @@ export function HartsAddDatasetButton({ onAdded, compact = false, label = 'Add D
                 <input
                   type="file"
                   multiple
-                  accept=".csv,.xlsx,.xls,.json,.parquet"
+                  accept=".csv,.tsv,.txt,.xlsx,.xls,.json,.parquet"
                   onChange={(e) => setSelectedFiles(Array.from(e.target.files || []))}
                 />
                 <div style={{ fontSize: 12, color: 'var(--muted)' }}>
-                  Supports CSV, Excel (.xlsx/.xls), JSON, and Parquet. {selectedFiles.length} file(s) selected.
+                  Supports CSV, TSV, Excel (.xlsx/.xls), JSON, and Parquet. {selectedFiles.length} file(s) selected.
                 </div>
                 <button type="button" className="btn btn-primary" disabled={busy || selectedFiles.length === 0} onClick={() => ingestFiles(selectedFiles)}>
                   {busy ? 'Ingesting...' : 'Ingest File(s) to Bronze'}

@@ -253,3 +253,30 @@ export const hartsPlatformApi = {
   executeApproval: (id: string) => apiRequest<any>(`/harts/approvals/${id}/execute`, { method: 'POST' }),
 };
 
+export const hartsConverterApi = {
+  analyzeSchema: (datasetId: string, forceSingleTable = false) =>
+    apiRequest<any>(`/harts/relational/datasets/${datasetId}/analyze-schema`, {
+      method: 'POST',
+      body: JSON.stringify({ force_single_table: forceSingleTable }),
+    }),
+  proposals: (datasetId = '') =>
+    apiRequest<any>(`/harts/relational/proposals${datasetId ? `?dataset_id=${encodeURIComponent(datasetId)}` : ''}`),
+  updateRelationships: (proposalId: string, confirmedIds: string[], rejectedIds: string[]) =>
+    apiRequest<any>(`/harts/relational/proposals/${proposalId}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ confirmed_relationship_ids: confirmedIds, rejected_relationship_ids: rejectedIds }),
+    }),
+  approveProposal: (proposalId: string) =>
+    apiRequest<any>(`/harts/relational/proposals/${proposalId}/approve`, { method: 'POST' }),
+  exportSql: (proposalId: string, dialect = 'postgresql', filename = 'export.sql') =>
+    apiDownload(`/harts/relational/proposals/${proposalId}/export-sql?dialect=${encodeURIComponent(dialect)}`, filename),
+  exportMongo: (proposalId: string, filename = 'export_mongodb.json') =>
+    apiDownload(`/harts/relational/proposals/${proposalId}/export-mongodb`, filename),
+  materialize: (proposalId: string, body: { target_type: string; target_url: string; target_schema?: string }) =>
+    apiRequest<any>(`/harts/relational/proposals/${proposalId}/materialize`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  materializations: () => apiRequest<any>('/harts/relational/materializations'),
+};
+

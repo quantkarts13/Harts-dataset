@@ -15,8 +15,9 @@ import {
 import { hartsApi, hartsPlatformApi } from '../../services/saasApi';
 import { useToast } from '../../components/ui/ToastProvider';
 import { HartsAddDatasetButton } from '../../components/harts/HartsAddDatasetModal';
+import { HartsConverterPanel } from '../../components/harts/HartsConverterPanel';
 
-type TabId = 'changes' | 'contracts' | 'staging' | 'approvals' | 'dags' | 'runtime';
+type TabId = 'changes' | 'contracts' | 'staging' | 'approvals' | 'dags' | 'converter' | 'runtime';
 
 export function HartsPlatformPage() {
   const { notify } = useToast();
@@ -215,6 +216,7 @@ export function HartsPlatformPage() {
           ['staging', 'Staging, Merge & Rejects', GitCommitHorizontal],
           ['approvals', 'AI & Approval Center', ShieldAlert],
           ['dags', 'DAG Execution Monitor', Workflow],
+          ['converter', 'DB Converter & ER Studio', GitCommitHorizontal],
           ['runtime', 'Runtime & Adapters', Cpu],
         ] as const).map(([id, label, Icon]) => (
           <button key={id} className={`btn ${tab === id ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setTab(id)}>
@@ -390,6 +392,8 @@ export function HartsPlatformPage() {
           </div>
         </div>
       )}
+
+      {tab === 'converter' && <HartsConverterPanel datasetId={selectedId} />}
 
       {tab === 'runtime' && caps && (
         <div className="card">

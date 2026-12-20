@@ -22,6 +22,7 @@ from .api import (
     experiments,
     geo,
     harts,
+    harts_converter,
     harts_platform,
     organizations,
 )
@@ -110,6 +111,7 @@ for router in [
     analytics_reports.router,
     billing_integrations.router,
     harts.router,
+    harts_converter.router,
     harts_platform.router,
 ]:
     app.include_router(router, prefix=settings.API_PREFIX)
