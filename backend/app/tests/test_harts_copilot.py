@@ -140,7 +140,7 @@ class HartsCopilotTests(unittest.TestCase):
 
         st = self.client.get("/api/v1/harts/copilot/status", headers=h_a)
         self.assertEqual(st.status_code, 200, st.text)
-        self.assertEqual(st.json()["recommended_local_model_4gb"], "qwen2.5:1.5b")
+        self.assertEqual(st.json()["recommended_local_model_4gb"], "qwen2.5:0.5b")
 
         csv_bytes = b"id,region,amount\n1, north ,100\n1, north ,100\n2,south,200\n"
         up = self.client.post(

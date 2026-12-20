@@ -11,6 +11,19 @@ BACKEND_DIR = Path(__file__).resolve().parents[2]
 COMPETITION_CODE_DIR = ROOT_DIR / "code"
 COMPETITION_DATA_DIR = ROOT_DIR / "dataset"
 
+# Load root .env if present (without overriding explicit process env vars)
+_ENV_FILE = ROOT_DIR / ".env"
+if _ENV_FILE.exists():
+    for _line in _ENV_FILE.read_text(encoding="utf-8", errors="ignore").splitlines():
+        _line = _line.strip()
+        if not _line or _line.startswith("#") or "=" not in _line:
+            continue
+        _k, _v = _line.split("=", 1)
+        _k = _k.strip()
+        _v = _v.strip().strip('"').strip("'")
+        if _k and _k not in os.environ:
+            os.environ[_k] = _v
+
 
 class Settings:
     APP_NAME: str = "H&R Agent Orchestrator"
@@ -48,7 +61,7 @@ class Settings:
     GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "")
     GEMINI_MODEL: str = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
     OLLAMA_BASE_URL: str = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
-    OLLAMA_MODEL: str = os.getenv("OLLAMA_MODEL", "qwen2.5:1.5b")
+    OLLAMA_MODEL: str = os.getenv("OLLAMA_MODEL", "qwen2.5:0.5b")
     OLLAMA_NUM_CTX: int = int(os.getenv("OLLAMA_NUM_CTX", "2048"))
     HOSTED_MODE: bool = os.getenv("HOSTED_MODE", "false").lower() in {"1", "true", "yes"}
 

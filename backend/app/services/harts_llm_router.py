@@ -100,7 +100,7 @@ def get_copilot_provider_status() -> dict[str, Any]:
         },
         "ollama": ollama,
         "deterministic_fallback": {"available": True},
-        "recommended_local_model_4gb": "qwen2.5:1.5b",
+        "recommended_local_model_4gb": "qwen2.5:0.5b",
     }
 
 
@@ -150,7 +150,7 @@ def _call_gemini(prompt: str, context: dict[str, Any], *, timeout_s: float = 12.
     return CopilotLLMResponse.model_validate(parsed)
 
 
-def _call_ollama(prompt: str, context: dict[str, Any], *, timeout_s: float = 15.0) -> CopilotLLMResponse:
+def _call_ollama(prompt: str, context: dict[str, Any], *, timeout_s: float = 45.0) -> CopilotLLMResponse:
     url = f"{settings.OLLAMA_BASE_URL.rstrip('/')}/api/generate"
     full_prompt = (
         "You are Harts Copilot. Return ONLY JSON with keys: summary, rationale, action_type "
