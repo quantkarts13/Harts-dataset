@@ -265,3 +265,159 @@ class HartsMonitoringAlert(Base):
     message: Mapped[str] = mapped_column(Text, nullable=False)
     status: Mapped[str] = mapped_column(String(32), default="open", nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class HartsDataContract(Base):
+    """Versioned business data contract governing validity separately from statistical anomalies."""
+    __tablename__ = "harts_data_contracts"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    organization_id: Mapped[str] = mapped_column(ForeignKey("organizations.id"), nullable=False, index=True)
+    dataset_id: Mapped[str] = mapped_column(ForeignKey("harts_datasets.id", ondelete="CASCADE"), nullable=False, index=True)
+    name: Mapped[str] = mapped_column(String(255), nullable=False)
+    version: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    primary_key_columns_json: Mapped[list] = mapped_column(JSON, default=list)
+    rules_json: Mapped[list] = mapped_column(JSON, default=list)
+    thresholds_json: Mapped[dict] = mapped_column(JSON, default=dict)
+    freshness_max_hours: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    min_quality_score: Mapped[float | None] = mapped_column(Float, nullable=True)
+    status: Mapped[str] = mapped_column(String(32), default="active", nullable=False)
+    approved_by: Mapped[str | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    created_by: Mapped[str] = mapped_column(ForeignKey("users.id"), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class HartsChangeManifest(Base):
+    """Incremental change intelligence manifest with canonical record fingerprints."""
+    __tablename__ = "harts_change_manifests"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    organization_id: Mapped[str] = mapped_column(ForeignKey("organizations.id"), nullable=False, index=True)
+    dataset_id: Mapped[str] = mapped_column(ForeignKey("harts_datasets.id", ondelete="CASCADE"), nullable=False, index=True)
+    base_version_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    target_version_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    primary_key_columns_json: Mapped[list] = mapped_column(JSON, default=list)
+    source_capability: Mapped[str] = mapped_column(String(48), default="snapshot_diff", nullable=False)
+    watermark_column: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    watermark_value: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    inserted_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    updated_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    deleted_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    unchanged_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    duplicate_key_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    schema_changes_json: Mapped[dict] = mapped_column(JSON, default=dict)
+    fingerprints_json: Mapped[dict] = mapped_column(JSON, default=dict)
+    changed_keys_json: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class HartsStagingBatch(Base):
+    """Transaction staging batch prior to atomic stage-to-target merge."""
+    __tablename__ = "harts_staging_batches"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    organization_id: Mapped[str] = mapped_column(ForeignKey("organizations.id"), nullable=False, index=True)
+    dataset_id: Mapped[str] = mapped_column(ForeignKey("harts_datasets.id", ondelete="CASCADE"), nullable=False, index=True)
+    contract_id: Mapped[str | None] = mapped_column(ForeignKey("harts_data_contracts.id", ondelete="SET NULL"), nullable=True)
+    source_version_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    target_version_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    idempotency_key: Mapped[str] = mapped_column(String(128), nullable=False, index=True)
+    staging_parquet_path: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    status: Mapped[str] = mapped_column(String(32), default="staged", nullable=False)
+    valid_row_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    rejected_row_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    conflict_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    warnings_json: Mapped[list] = mapped_column(JSON, default=list)
+    validation_summary_json: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_by: Mapped[str] = mapped_column(ForeignKey("users.id"), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    committed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class HartsRejectedRecord(Base):
+    """Row-level rejection and quarantine provenance record."""
+    __tablename__ = "harts_rejected_records"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    organization_id: Mapped[str] = mapped_column(ForeignKey("organizations.id"), nullable=False, index=True)
+    dataset_id: Mapped[str] = mapped_column(ForeignKey("harts_datasets.id", ondelete="CASCADE"), nullable=False, index=True)
+    batch_id: Mapped[str | None] = mapped_column(ForeignKey("harts_staging_batches.id", ondelete="SET NULL"), nullable=True, index=True)
+    record_identifier: Mapped[str] = mapped_column(String(255), nullable=False)
+    source_identifier: Mapped[str] = mapped_column(String(255), nullable=False)
+    pipeline_identifier: Mapped[str] = mapped_column(String(255), default="manual_merge", nullable=False)
+    failed_rule: Mapped[str] = mapped_column(String(255), nullable=False)
+    rejection_reason: Mapped[str] = mapped_column(Text, nullable=False)
+    processing_attempt: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    recoverability_status: Mapped[str] = mapped_column(String(32), default="correctable", nullable=False)
+    payload_json: Mapped[dict] = mapped_column(JSON, default=dict)
+    resolution_status: Mapped[str] = mapped_column(String(32), default="quarantined", nullable=False)
+    resolved_by: Mapped[str | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class HartsExecutionCommit(Base):
+    """Immutable commit ledger for published target dataset versions."""
+    __tablename__ = "harts_execution_commits"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    organization_id: Mapped[str] = mapped_column(ForeignKey("organizations.id"), nullable=False, index=True)
+    dataset_id: Mapped[str] = mapped_column(ForeignKey("harts_datasets.id", ondelete="CASCADE"), nullable=False, index=True)
+    batch_id: Mapped[str | None] = mapped_column(ForeignKey("harts_staging_batches.id", ondelete="SET NULL"), nullable=True)
+    previous_version_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    committed_version_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    storage_format: Mapped[str] = mapped_column(String(32), default="parquet", nullable=False)
+    acid_guarantees: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    isolation_note: Mapped[str] = mapped_column(String(255), default="temp_swap_atomic_rename", nullable=False)
+    checksum_sha256: Mapped[str] = mapped_column(String(128), nullable=False)
+    rows_merged: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    rows_rejected: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    status: Mapped[str] = mapped_column(String(32), default="committed", nullable=False)
+    committed_by: Mapped[str] = mapped_column(ForeignKey("users.id"), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class HartsDagExecution(Base):
+    """Versioned DAG execution with checkpoints, retries, idempotency, and cancellation."""
+    __tablename__ = "harts_dag_executions"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    organization_id: Mapped[str] = mapped_column(ForeignKey("organizations.id"), nullable=False, index=True)
+    dataset_id: Mapped[str | None] = mapped_column(ForeignKey("harts_datasets.id", ondelete="SET NULL"), nullable=True, index=True)
+    pipeline_name: Mapped[str] = mapped_column(String(255), nullable=False)
+    dag_version: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    idempotency_key: Mapped[str] = mapped_column(String(128), nullable=False, index=True)
+    engine_name: Mapped[str] = mapped_column(String(64), default="harts_local_elt", nullable=False)
+    dag_definition_json: Mapped[list] = mapped_column(JSON, default=list)
+    execution_order_json: Mapped[list] = mapped_column(JSON, default=list)
+    task_states_json: Mapped[dict] = mapped_column(JSON, default=dict)
+    checkpoint_json: Mapped[dict] = mapped_column(JSON, default=dict)
+    status: Mapped[str] = mapped_column(String(32), default="pending", nullable=False)
+    cancelled: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_by: Mapped[str] = mapped_column(ForeignKey("users.id"), nullable=False)
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class HartsApprovalRequest(Base):
+    """Immutable plan- and dataset-version-bound human governance approval."""
+    __tablename__ = "harts_approval_requests"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    organization_id: Mapped[str] = mapped_column(ForeignKey("organizations.id"), nullable=False, index=True)
+    dataset_id: Mapped[str] = mapped_column(ForeignKey("harts_datasets.id", ondelete="CASCADE"), nullable=False, index=True)
+    dataset_version_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    contract_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    contract_version: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    risk_level: Mapped[str] = mapped_column(String(16), nullable=False)  # LOW, MEDIUM, HIGH
+    action_type: Mapped[str] = mapped_column(String(64), nullable=False)
+    rationale: Mapped[str] = mapped_column(Text, nullable=False)
+    plan_json: Mapped[dict] = mapped_column(JSON, default=dict)
+    plan_hash: Mapped[str] = mapped_column(String(128), nullable=False, index=True)
+    status: Mapped[str] = mapped_column(String(32), default="pending", nullable=False)
+    requested_by: Mapped[str] = mapped_column(ForeignKey("users.id"), nullable=False)
+    decided_by: Mapped[str | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    decision_note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+

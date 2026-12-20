@@ -44,6 +44,7 @@ const NAV_ITEMS = [
 
 const HARTS_NAV_ITEMS = [
   { to: '/app/harts/overview', label: 'Harts Overview', icon: Layers },
+  { to: '/app/harts/platform', label: 'Control Plane & Contracts', icon: Workflow },
   { to: '/app/harts/ai-workspace', label: 'Harts AI Workspace', icon: Bot },
   { to: '/app/harts/sources', label: 'Data Sources & Ingest', icon: Database },
   { to: '/app/harts/explorer', label: 'Explorer & EDA', icon: Table },

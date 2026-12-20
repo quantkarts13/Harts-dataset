@@ -22,6 +22,7 @@ from .api import (
     experiments,
     geo,
     harts,
+    harts_platform,
     organizations,
 )
 from .core.cache import cache
@@ -109,6 +110,7 @@ for router in [
     analytics_reports.router,
     billing_integrations.router,
     harts.router,
+    harts_platform.router,
 ]:
     app.include_router(router, prefix=settings.API_PREFIX)
 

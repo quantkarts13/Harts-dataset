@@ -227,3 +227,29 @@ export const hartsApi = {
   approveOrchestrateRun: (id: string) => apiRequest<any>(`/harts/orchestrate/runs/${id}/approve`, { method: 'POST' }),
 };
 
+export const hartsPlatformApi = {
+  capabilities: () => apiRequest<any>('/harts/runtime/capabilities'),
+  contracts: (datasetId = '') => apiRequest<any>(`/harts/contracts${datasetId ? `?dataset_id=${encodeURIComponent(datasetId)}` : ''}`),
+  createContract: (body: any) => apiRequest<any>('/harts/contracts', { method: 'POST', body: JSON.stringify(body) }),
+  changeManifests: (datasetId = '') => apiRequest<any>(`/harts/change-manifests${datasetId ? `?dataset_id=${encodeURIComponent(datasetId)}` : ''}`),
+  runChangeManifest: (body: any) => apiRequest<any>('/harts/change-manifests', { method: 'POST', body: JSON.stringify(body) }),
+  stagingBatches: () => apiRequest<any>('/harts/staging/batches'),
+  stageBatch: (body: any) => apiRequest<any>('/harts/staging/batches', { method: 'POST', body: JSON.stringify(body) }),
+  mergeBatch: (batchId: string, targetLayer = 'silver') =>
+    apiRequest<any>(`/harts/staging/batches/${batchId}/merge`, { method: 'POST', body: JSON.stringify({ target_layer: targetLayer }) }),
+  commits: () => apiRequest<any>('/harts/commits'),
+  rollbackCommit: (commitId: string) => apiRequest<any>(`/harts/commits/${commitId}/rollback`, { method: 'POST' }),
+  rejectedRecords: (datasetId = '') => apiRequest<any>(`/harts/rejected-records${datasetId ? `?dataset_id=${encodeURIComponent(datasetId)}` : ''}`),
+  resolveRejected: (recordId: string, body: any) =>
+    apiRequest<any>(`/harts/rejected-records/${recordId}/resolve`, { method: 'POST', body: JSON.stringify(body) }),
+  dagRuns: () => apiRequest<any>('/harts/dags/runs'),
+  executeDag: (body: any) => apiRequest<any>('/harts/dags/execute', { method: 'POST', body: JSON.stringify(body) }),
+  cancelDag: (runId: string) => apiRequest<any>(`/harts/dags/runs/${runId}/cancel`, { method: 'POST' }),
+  recommendations: (datasetId: string) => apiRequest<any>(`/harts/datasets/${datasetId}/recommendations`),
+  approvals: () => apiRequest<any>('/harts/approvals'),
+  createApproval: (body: any) => apiRequest<any>('/harts/approvals', { method: 'POST', body: JSON.stringify(body) }),
+  decideApproval: (id: string, decision: string, note = '') =>
+    apiRequest<any>(`/harts/approvals/${id}/decide`, { method: 'POST', body: JSON.stringify({ decision, note }) }),
+  executeApproval: (id: string) => apiRequest<any>(`/harts/approvals/${id}/execute`, { method: 'POST' }),
+};
+

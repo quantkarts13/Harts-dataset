@@ -40,6 +40,7 @@ import { HartsWorkbenchPage } from './pages/harts/HartsWorkbenchPage';
 import { HartsLakehousePage } from './pages/harts/HartsLakehousePage';
 import { HartsGovernancePage } from './pages/harts/HartsGovernancePage';
 import { HartsAIWorkspacePage } from './pages/harts/HartsAIWorkspacePage';
+import { HartsPlatformPage } from './pages/harts/HartsPlatformPage';
 
 const queryClient = new QueryClient();
 
@@ -90,6 +91,7 @@ export default function App() {
 
               {/* Harts Dataset: Lakehouse, Warehouse & 21-Agent Data Engineering */}
               <Route path="/app/harts/overview" element={<ProtectedRoute><HartsOverviewPage /></ProtectedRoute>} />
+              <Route path="/app/harts/platform" element={<ProtectedRoute><HartsPlatformPage /></ProtectedRoute>} />
               <Route path="/app/harts/ai-workspace" element={<ProtectedRoute><HartsAIWorkspacePage /></ProtectedRoute>} />
               <Route path="/app/harts/sources" element={<ProtectedRoute><HartsSourcesPage /></ProtectedRoute>} />
               <Route path="/app/harts/explorer" element={<ProtectedRoute><HartsExplorerPage /></ProtectedRoute>} />
