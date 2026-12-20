@@ -26,6 +26,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import { HartsCopilotDrawer } from '../harts/HartsCopilotDrawer';
 
 const NAV_ITEMS = [
   { to: '/app/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -162,6 +163,7 @@ export function SaaSLayout({ children }: { children: React.ReactNode }) {
         </header>
         <main className="content">{children}</main>
       </div>
+      <HartsCopilotDrawer />
     </div>
   );
 }

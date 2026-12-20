@@ -43,9 +43,13 @@ class Settings:
     UPLOAD_DIR: Path = Path(os.getenv("UPLOAD_DIR", str(BACKEND_DIR / "uploads")))
     MAX_UPLOAD_MB: int = int(os.getenv("MAX_UPLOAD_MB", "25"))
 
-    # Local AI / Ollama
+    # Local AI / Ollama & Hybrid Gemini Copilot
+    AI_PROVIDER_MODE: str = os.getenv("AI_PROVIDER_MODE", "auto").lower()  # auto | gemini | ollama | deterministic
+    GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "")
+    GEMINI_MODEL: str = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
     OLLAMA_BASE_URL: str = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
-    OLLAMA_MODEL: str = os.getenv("OLLAMA_MODEL", "qwen2.5:3b")
+    OLLAMA_MODEL: str = os.getenv("OLLAMA_MODEL", "qwen2.5:1.5b")
+    OLLAMA_NUM_CTX: int = int(os.getenv("OLLAMA_NUM_CTX", "2048"))
     HOSTED_MODE: bool = os.getenv("HOSTED_MODE", "false").lower() in {"1", "true", "yes"}
 
     # Billing (Stripe isolated; development billing mode when keys not configured)

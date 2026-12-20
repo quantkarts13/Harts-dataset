@@ -23,6 +23,7 @@ from .api import (
     geo,
     harts,
     harts_converter,
+    harts_copilot,
     harts_platform,
     organizations,
 )
@@ -112,6 +113,7 @@ for router in [
     billing_integrations.router,
     harts.router,
     harts_converter.router,
+    harts_copilot.router,
     harts_platform.router,
 ]:
     app.include_router(router, prefix=settings.API_PREFIX)

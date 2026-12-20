@@ -462,3 +462,37 @@ class HartsDbMaterialization(Base):
     executed_by: Mapped[str] = mapped_column(ForeignKey("users.id"), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
+
+class HartsCopilotPlan(Base):
+    """Human-in-the-loop Copilot action plan with immutable hash, diff preview & rollback handle."""
+    __tablename__ = "harts_copilot_plans"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    organization_id: Mapped[str] = mapped_column(ForeignKey("organizations.id"), nullable=False, index=True)
+    dataset_id: Mapped[str] = mapped_column(ForeignKey("harts_datasets.id", ondelete="CASCADE"), nullable=False, index=True)
+    dataset_version_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    contract_version: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    user_prompt: Mapped[str] = mapped_column(Text, nullable=False)
+    action_type: Mapped[str] = mapped_column(String(64), nullable=False)
+    summary: Mapped[str] = mapped_column(Text, nullable=False)
+    rationale: Mapped[str] = mapped_column(Text, nullable=False)
+    risk_level: Mapped[str] = mapped_column(String(16), nullable=False)  # LOW, MEDIUM, HIGH
+    requires_permission: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    privacy_scope: Mapped[str] = mapped_column(String(32), default="schema_only", nullable=False)
+    provider_used: Mapped[str] = mapped_column(String(32), nullable=False)
+    model_used: Mapped[str] = mapped_column(String(128), nullable=False)
+    fallback_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    latency_ms: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    diff_preview_json: Mapped[dict] = mapped_column(JSON, default=dict)
+    action_payload_json: Mapped[dict] = mapped_column(JSON, default=dict)
+    plan_hash: Mapped[str] = mapped_column(String(128), nullable=False, index=True)
+    approval_request_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    rollback_version_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    execution_result_json: Mapped[dict] = mapped_column(JSON, default=dict)
+    status: Mapped[str] = mapped_column(String(32), default="proposed", nullable=False)
+    decision_note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_by: Mapped[str] = mapped_column(ForeignKey("users.id"), nullable=False)
+    decided_by: Mapped[str | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+

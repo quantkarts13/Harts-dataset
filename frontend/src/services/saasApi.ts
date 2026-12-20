@@ -280,3 +280,17 @@ export const hartsConverterApi = {
   materializations: () => apiRequest<any>('/harts/relational/materializations'),
 };
 
+export const hartsCopilotApi = {
+  status: () => apiRequest<any>('/harts/copilot/status'),
+  suggest: (body: { dataset_id: string; prompt: string; schema_only: boolean; mode_override?: string }) =>
+    apiRequest<any>('/harts/copilot/suggest', { method: 'POST', body: JSON.stringify(body) }),
+  accept: (planId: string, body: { edited_payload?: any; note?: string } = {}) =>
+    apiRequest<any>(`/harts/copilot/actions/${planId}/accept`, { method: 'POST', body: JSON.stringify(body) }),
+  reject: (planId: string, note = '') =>
+    apiRequest<any>(`/harts/copilot/actions/${planId}/reject`, { method: 'POST', body: JSON.stringify({ note }) }),
+  rollback: (planId: string) =>
+    apiRequest<any>(`/harts/copilot/actions/${planId}/rollback`, { method: 'POST' }),
+  history: (datasetId = '') =>
+    apiRequest<any>(`/harts/copilot/history${datasetId ? `?dataset_id=${encodeURIComponent(datasetId)}` : ''}`),
+};
+

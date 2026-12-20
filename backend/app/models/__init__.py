@@ -23,6 +23,7 @@ from .entities import (
 from .harts_entities import (
     HartsApprovalRequest,
     HartsChangeManifest,
+    HartsCopilotPlan,
     HartsDataContract,
     HartsDataSource,
     HartsDagExecution,
@@ -61,6 +62,7 @@ __all__ = [
     "EvidenceRecord",
     "HartsApprovalRequest",
     "HartsChangeManifest",
+    "HartsCopilotPlan",
     "HartsDataContract",
     "HartsDataSource",
     "HartsDagExecution",
