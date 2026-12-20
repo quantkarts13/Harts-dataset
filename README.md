@@ -1,130 +1,220 @@
-# Orchestrate · Zero-Cost Autonomous Campaign AI Agent Platform
+# Harts Dataset
 
-Full-stack, evidence-grounded autonomous campaign AI agent built on top of the preserved deterministic Orchestrate decision engine (`code/main.py`) for **HackerRank Orchestrate December 2026 — Are the Campaigns Working?**.
+**Local-First AI Data Engineering, Medallion Lakehouse & Analytical Warehouse Platform**
 
-**Total Required Spend: ₹0 / \$0.00.** Every component (frontend, backend, database, local LLM, machine learning, evaluation, and public demo hosting) works without paid APIs, paid subscriptions, or credit cards.
+> **"AI recommends. Deterministic engines execute. Humans govern."**
+
+Harts Dataset is an open-source, multi-tenant, local-first data engineering platform designed to ingest, profile, validate, fingerprint, stage, merge, govern, and analyze structured datasets on your own machine—with explicit adapter boundaries for distributed engines and cloud deployment.
 
 ---
 
-## Architecture & Clear Layer Separation
+## Core Capabilities
+
+- **Change Intelligence Engine** (`backend/app/services/harts_change_intelligence.py`): Canonical serialization, deterministic SHA-256 content fingerprints, null/whitespace/float-int normalization, insert/update/delete/duplicate detection, schema-drift analysis, watermarks, and persisted change manifests.
+- **Business Data Contract Engine** (`backend/app/services/harts_contracts.py`): Versioned rules (`required`, `unique`, `allowed_values`, `numeric_range`, `cross_column_gte`, `variation_threshold`) that separate business-invalid records from statistical anomalies and metric review warnings.
+- **Transaction, Merge & Rejection Engine** (`backend/app/services/harts_transaction.py`): Staging batches, idempotency keys, row-level rejected-record provenance (`HartsRejectedRecord`), atomic temp-swap Parquet merge, immutable commit ledger (`HartsExecutionCommit`, explicitly recording `acid_guarantees: false` for plain Parquet), and rollback recovery.
+- **Deterministic DAG Execution Engine** (`backend/app/services/harts_execution.py`): Topological sort with cycle detection (Kahn's algorithm), dependency failure propagation, idempotent replay, bounded retries with exponential backoff, per-node checkpointing, cancellation, and resume.
+- **AI Intelligence & Human Governance** (`backend/app/services/harts_ai_governance.py`): Grounded transformation recommendations, strict `LOW` / `MEDIUM` / `HIGH` risk classification, immutable SHA-256 `plan_hash` approval binding, and automatic `invalidated_stale` blocking if the underlying dataset version or contract changes.
+- **Medallion Lakehouse & Analytical SQL Warehouse** (`backend/app/services/harts_lakehouse.py`): Bronze / Silver / Gold versioned Parquet storage (`pyarrow`), SHA-256 raw file snapshots, encrypted connector credentials, EDA profiling, 8-dimension data quality scoring, `IsolationForest` security scanning with quarantine (never auto-deletes), PII detection/masking, multi-dataset joins, Star Schema publishing, read-only DuckDB `SELECT` SQL workspace (blocks DDL/DML), snapshot rollback, and CSV/Excel/JSON/Parquet export.
+- **21-Agent Central Orchestrator** (`backend/app/services/harts_agents.py`): Coordinates 21 specialized agents (`discovery`, `ingestion`, `profiling`, `data_quality`, `security`, `cleaning`, `transformation`, `integration`, `storage`, `pipeline`, `analytics`, `monitoring`, `governance`, `reporting`, `privacy`, `mlops`, `finops`, `recovery`, `ai_governance`, `lakehouse_architect`, `warehouse`) with approval gates and an AI Governance audit.
+- **Infrastructure-Agnostic Adapters** (`backend/app/services/harts_adapters.py`): Live-probed capability discovery at `GET /api/v1/harts/runtime/capabilities`, including explicit adapter contracts for ELT engines (`HartsLocalELTEngine` active; unverified external "ELT Funnel" clearly marked `interface_only`), compute, storage, brokers, MLOps, and AI providers.
+
+---
+
+## Architecture
 
 ```text
-USER
- │
- ▼
-React + Vite Frontend (7 Pages, Recharts)
- │  HTTP / REST
- ▼
-FastAPI Backend + SQLite State (code/api/)
- │
- ▼
-Autonomous Campaign Agent (code/agent/)
- ├── Request Understanding & Gap-Driven Planner
- ├── Dynamic Tool Registry (8 Pydantic-validated tools)
- ├── Evidence Manager (as_of cutoff, sufficiency checks, citations)
- └── LLM Provider Interface (Mode 1: Local Ollama | Mode 2: Deterministic Fallback)
- │
- ├──► ML Advisory Module (code/ml/, Scikit-learn HistGBR + IsolationForest, advisory only)
- ▼
-Preserved Deterministic Decision Engine (code/main.py)  ◄── Enforces all budgets, caps & rules
- │
- ▼
-Independent Evaluators (code/evaluation/main.py + agent_evaluation.py)
++-------------------------------------------------------------------+
+| Presentation Layer (React 18 + TypeScript + Vite + Recharts)      |
+| Overview | Control Plane | Sources | Explorer & EDA | Quality/PII |
+| Clean & Pipelines | Lakehouse & DuckDB SQL | Catalog | 21-Agent   |
++-------------------------------------------------------------------+
+                              | REST (/api/v1/harts/*)
++-------------------------------------------------------------------+
+| Control Plane (FastAPI + JWT Auth + Org RBAC + Tenant Isolation)  |
+| backend/app/api/harts.py  +  backend/app/api/harts_platform.py    |
++-------------------------------------------------------------------+
+                              |
++-------------------------------------------------------------------+
+| Intelligence, Governance & Execution Engines                      |
+| Change Intelligence | Business Contracts | AI Governance          |
+| DAG Execution Engine | Transaction / Merge / Rejection Engine     |
++-------------------------------------------------------------------+
+                              |
++-------------------------------------------------------------------+
+| Compute & Storage (Local-First, Open Standards)                   |
+| DuckDB + PyArrow + Versioned Bronze/Silver/Gold Parquet           |
+| Optional Docker/Adapter Layers: PostGIS, Redis, RabbitMQ, MLflow  |
++-------------------------------------------------------------------+
 ```
 
-### Explicit Separation of Concerns
-
-1. **Deterministic Business Rules (`code/main.py`)**: Enforces scope eligibility (`eligible == 1`), `as_of` cutoffs, exact `success_event` matching, aggregate scope caps, effective/reported `ad_limits`, `remaining_capacity`, Pillow image-tone checks, secondary metric limits, and signed contribution economics. **Unconstrained LLM or ML output never overrides these rules.**
-2. **Statistical Calculations**: Exact outcome rates, cost per confirmed outcome (CPA), secondary numerator/denominator percentages, and two-arm A/B cost + residual budget checks.
-3. **Traditional Machine Learning (`code/ml/`)**:
-   - **Delivery Efficiency Predictor (`HistGradientBoostingRegressor`)**: Predicts `outcomes_per_dollar` from strictly pre-settlement delivery & creative features. Trained on 1,132 earlier deliveries (`<= 2026-09-29`) and evaluated on 378 future deliveries (`>= 2026-09-30`): **MAE 0.05637** vs Median Baseline **0.06266** (5-fold campaign `GroupKFold` MAE **0.06503** vs **0.06797**).
-   - **Funnel Anomaly Detector (`IsolationForest`)**: Flags outlier deliveries (`~4.76%` on holdout).
-   - Marked strictly as `advisory_only: true` / `status: "projected"`.
-4. **LLM Reasoning (`code/agent/llm_provider.py`)**: Optional local open-source model via **Ollama** (`qwen2.5:3b` recommended) for dynamic tool selection and concise executive summaries, with native tool calling and a controlled JSON adapter.
-5. **Agent Orchestration (`code/agent/orchestrator.py`)**: Gap-driven investigation loop with max-iteration/max-tool-call bounds, duplicate-call prevention, error recovery, and structured audit traces persisted in SQLite (`code/data/app_state.sqlite`).
+Detailed ADRs and design documents live under [`docs/architecture/`](docs/architecture/):
+- [`CURRENT_STATE.md`](docs/architecture/CURRENT_STATE.md)
+- [`TARGET_ARCHITECTURE.md`](docs/architecture/TARGET_ARCHITECTURE.md)
+- [`IMPLEMENTATION_PLAN.md`](docs/architecture/IMPLEMENTATION_PLAN.md)
+- [`DECISIONS.md`](docs/architecture/DECISIONS.md)
 
 ---
 
-## Operating Modes
+## Quick Start (Local-First)
 
-- **Mode 1: Local AI Mode (`local_ai`)**: Connects to Ollama running locally (`http://localhost:11434`). Uses open-source local models with ₹0 inference cost.
-- **Mode 2: Free Hosted / Deterministic Fallback (`free_hosted_deterministic` / `local_deterministic_fallback`)**: Activated automatically when `HOSTED_MODE=true` or when Ollama is unavailable. Uses the transparent gap-driven deterministic planner and engine (`llm_calls = 0`, `model_used = null`) — never fabricates LLM usage.
-
----
-
-## Quick Start on Windows (One Command)
-
-### 1. Optional Local AI Setup (Ollama)
-1. Install Ollama free from [https://ollama.com/](https://ollama.com/).
-2. Recommended lightweight model for 8–16 GB RAM computers:
-   - **`qwen2.5:3b`** (~1.9 GB, fast CPU/4 GB VRAM, reliable structured JSON & tool calling)
-   - Alternatives: `llama3.2:3b` (~2.0 GB) or `qwen2.5:7b` (~4.7 GB, requires 16 GB RAM / 6+ GB VRAM)
-3. Pull your chosen model (or run `setup.bat` for guided interactive setup):
-   ```powershell
-   ollama pull qwen2.5:3b
-   ```
-
-### 2. Launch Full-Stack Application
-```powershell
-start.bat
-```
-- **Frontend Dashboard:** `http://localhost:5173`
-- **Backend API:** `http://localhost:8000`
-- **Interactive API Docs (Swagger):** `http://localhost:8000/docs`
-
-On Linux/macOS:
-```bash
-chmod +x start.sh && ./start.sh
-```
-
----
-
-## Docker Startup (Zero Cost)
-
-```bash
-# Start Backend + Frontend (connects to host Ollama if running, or deterministic fallback)
-docker compose -f deployment/docker-compose.yml up --build
-
-# Optional: include containerized Ollama service
-docker compose -f deployment/docker-compose.yml --profile ollama up --build
-```
-
----
-
-## Zero-Cost Public Hosting (No Credit Card Required)
-
-See [`deployment/DEPLOY.md`](deployment/DEPLOY.md) for complete verified steps, limits, sleep behavior, and persistence caveats:
-- **Frontend:** **Cloudflare Pages** (Unlimited static bandwidth, 500 builds/month, commercial use allowed, no credit card). Alternative: Netlify Free (300 credits/month) or GitHub Pages.
-- **Backend:** **Render Free Tier** (750 instance hrs/month, 512 MB RAM, 0.1 vCPU, 5 GB bandwidth/month, no credit card; sleeps after 15 min inactivity with 30–60s cold start; ephemeral disk so SQLite run history resets on restart/redeploy; runs Mode 2 Deterministic Fallback).
-
----
-
-## Challenge Scoring, Evaluation & Testing
-
-Keep the original `dataset/` intact. From the repository root:
+### Option 1: Windows One-Command Startup (No Docker Required)
 
 ```powershell
-# 1. Run all unit, regression, agent, ML, and API integration tests
-python -m unittest discover -s code/tests -v
-
-# 2. Regenerate the 500-request output.csv via the deterministic engine
-python code/main.py
-
-# 3. Run the 500-case independent evaluator (writes code/evaluation/evaluation.md)
-python code/evaluation/main.py
-
-# 4. Run the autonomous agent evaluator checks (A-J) & ML validation
-python code/evaluation/agent_evaluation.py
+.\scripts\start-local.bat
 ```
+
+Stop both servers:
+
+```powershell
+.\scripts\stop-local.bat
+```
+
+### Option 2: Python Virtual Environment (`.venv`)
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r backend\requirements.txt
+
+# Optional data-engineering ecosystem packages
+python -m pip install polars pyspark deltalake pyiceberg celery kombu mlflow
+
+# Migrate and start backend
+python -m alembic -c backend\alembic.ini upgrade head
+python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
+```
+
+In a second terminal:
+
+```powershell
+npm --prefix frontend run dev
+```
+
+### Option 3: Docker Compose (Core + Optional Profiles)
+
+```powershell
+# Core stack: PostgreSQL+PostGIS, Redis, Backend, Frontend
+docker compose -f deployment/docker-compose.local.yml up --build
+
+# Include optional RabbitMQ (workers) and MLflow (mlops)
+docker compose -f deployment/docker-compose.local.yml --profile workers --profile mlops up --build
+```
+
+Copy [`deployment/.env.example`](deployment/.env.example) to `.env` before customizing credentials. See [`docs/LOCAL_SETUP.md`](docs/LOCAL_SETUP.md) for resource baselines and full details.
+
+### Application URLs
+
+- **Web UI:** `http://localhost:5173`
+- **Harts Control Plane:** `http://localhost:5173/app/harts/platform`
+- **Harts Lakehouse Overview:** `http://localhost:5173/app/harts/overview`
+- **OpenAPI / Swagger Docs:** `http://127.0.0.1:8000/docs`
+- **Runtime Capability Probe:** `http://127.0.0.1:8000/api/v1/harts/runtime/capabilities`
 
 ---
 
-## Frontend Pages
+## Frontend Workspaces
 
-1. **Main Dashboard (`/`)** — Live request/allocation totals, budget breakdown, agent runs, evaluator score, and active operating mode.
-2. **Campaign Analysis (`/analysis`)** — Select any of the 500 scored cases or submit a custom campaign request, run the autonomous agent (sync or background polling), and inspect allocations, missing info, alternatives, evidence citations, ML advisory, and rationale.
-3. **Agent Activity (`/activity`)** — View execution history, step-by-step tool calls, inputs, retrieved evidence IDs, durations, errors, termination reason, and all 8 registered tools.
-4. **Campaign Performance (`/performance`)** — Historical spend, confirmed outcomes, CPA, supported ROAS (strictly where outcome values exist), monthly trends, and platform comparisons.
-5. **Experiment Analysis (`/experiments`)** — Recorded A/B comparisons (`completed`, `pending`, `failed_constraint`) and proposed isolated A/B tests with budget feasibility.
-6. **Evaluation (`/evaluation`)** — Live independent evaluator dashboard (500 cases, 37/37 reference matches, 2/2 priced tests, agent checks A–J, ML temporal holdout & GroupKFold metrics).
-7. **Settings (`/settings`)** — Configure backend API URL, Ollama URL, model selection, operating mode, and iteration/tool-call limits.
+| Route | Workspace |
+| --- | --- |
+| `/app/harts/overview` | Medallion Layer Distribution, Monitoring Alerts, FinOps Estimates, Quick-Add Modal |
+| `/app/harts/platform` | Change Intelligence, Business Contracts, Staging/Merge/Rejects, AI & Approval Center, DAG Monitor, Runtime Capabilities |
+| `/app/harts/sources` | File Upload, Folder Ingestion, Encrypted DB/API Connectors & Schema Discovery |
+| `/app/harts/explorer` | Schema Preview, EDA Statistical Profiling, Recharts Distributions, CSV/Excel/JSON/Parquet Export |
+| `/app/harts/quality-security` | 8-Dimension Quality Center, `IsolationForest` Security Quarantine, PII Detection & Masking |
+| `/app/harts/workbench` | Data Cleaning (before/after), Multi-Dataset Joins, Executable Medallion Pipelines |
+| `/app/harts/lakehouse` | Bronze/Silver/Gold Snapshots, Version Rollback, Star-Schema Warehouse & DuckDB SQL Workspace |
+| `/app/harts/governance` | Enterprise Data Catalog, Lineage Graph, Lifecycle Governance Policies |
+| `/app/harts/ai-workspace` | 21-Agent Central Orchestrator with Approval Gate & AI Governance Audit |
+
+Every Harts workspace includes the **`+` Quick-Add modal** (`frontend/src/components/harts/HartsAddDatasetModal.tsx`) for adding single/multiple files, entire local dataset folders, or database connections.
+
+---
+
+## Demo Dataset Generator (Amazon-Level Showcase)
+
+Generate a deterministic multi-table e-commerce dataset (kept out of git via `.gitignore`) with duplicates, nulls, whitespace/casing issues, contract violations, extreme B2B spikes, PII, and an incremental v2 snapshot with schema drift:
+
+```powershell
+python scripts/generate_amazon_demo_dataset.py
+```
+
+Outputs to `demo_data/amazon_showcase/`:
+- `orders_v1_bronze.csv` (2,500 rows × 17 cols)
+- `orders_v2_incremental.csv` (2,500 rows × 18 cols — inserts, updates, deletes, + `fulfillment_center` column)
+- `customers.csv` (600 rows × 6 cols)
+- `products_catalog.csv` (120 rows × 7 cols)
+- `amazon_orders_contract.json` & `DEMO_SCRIPT.md`
+
+---
+
+## Key REST API Endpoints (`/api/v1/harts/*`)
+
+- **Overview & Runtime:** `GET /overview`, `GET /runtime/capabilities`, `GET /connectors`
+- **Sources & Ingestion:** `GET/POST /sources`, `POST /sources/{id}/test`, `POST /sources/{id}/ingest`, `POST /datasets/upload`
+- **Lakehouse & Warehouse:** `GET /datasets`, `GET /datasets/{id}/preview`, `GET /datasets/{id}/export`, `POST /datasets/{id}/rollback`, `GET /warehouse/tables`, `POST /warehouse/publish`, `POST /warehouse/query`
+- **Profiling, Quality, Security & Privacy:** `POST /datasets/{id}/profile`, `POST /datasets/{id}/quality`, `POST /datasets/{id}/security-scan`, `POST /datasets/{id}/privacy-scan`, `POST /quarantine/{id}/resolve`
+- **Change Intelligence & Contracts:** `GET/POST /change-manifests`, `GET/POST /contracts`
+- **Transactions, Merge & Rejects:** `GET/POST /staging/batches`, `POST /staging/batches/{id}/merge`, `GET /commits`, `POST /commits/{id}/rollback`, `GET /rejected-records`, `POST /rejected-records/{id}/resolve`
+- **DAG Execution:** `POST /dags/execute`, `GET /dags/runs`, `POST /dags/runs/{id}/cancel`
+- **AI Recommendations & Approvals:** `GET /datasets/{id}/recommendations`, `GET/POST /approvals`, `POST /approvals/{id}/decide`, `POST /approvals/{id}/execute`
+- **21-Agent Orchestrator:** `GET /agents/catalog`, `POST /orchestrate`, `GET /orchestrate/runs`, `POST /orchestrate/runs/{id}/approve`
+
+All routes enforce JWT authentication, organization RBAC, and backend tenant isolation.
+
+---
+
+## Vercel Frontend Deployment
+
+[`frontend/vercel.json`](frontend/vercel.json) is configured for Vite SPA routing.
+1. Import this repository in Vercel with **Root Directory** set to `frontend`.
+2. Configure `VITE_API_BASE_URL` to point to your reachable FastAPI backend URL.
+3. Local DuckDB/Parquet processing stays on your local or self-hosted runtime—the browser frontend never accesses the filesystem directly.
+
+---
+
+## Testing & Verification
+
+```powershell
+# Backend API, Lakehouse, Platform Engines & Tenant Isolation tests
+python -m unittest discover -s backend/app/tests -v
+
+# Frontend TypeScript check & production build
+.\frontend\node_modules\.bin\tsc -p frontend/tsconfig.json --noEmit
+npm --prefix frontend run build
+```
+
+Latest verified results:
+- `backend/app/tests`: **11/11 passed**
+- `tsc --noEmit` & `vite build`: **0 errors** (`2072` modules transformed)
+
+---
+
+## Honest Capability Status
+
+| Capability | Status |
+| --- | --- |
+| Change Intelligence Engine | **IMPLEMENTED AND TESTED** |
+| Business Data Contract Engine | **IMPLEMENTED AND TESTED** |
+| Transaction, Merge & Rejection Engine | **IMPLEMENTED AND TESTED** (`acid_guarantees: false` on plain Parquet) |
+| Deterministic DAG Execution Engine | **IMPLEMENTED AND TESTED** |
+| AI Governance & Stale-Approval Invalidation | **IMPLEMENTED AND TESTED** |
+| Medallion Parquet Lakehouse & DuckDB SQL | **IMPLEMENTED AND TESTED** |
+| Multi-Tenant RBAC & Isolation | **IMPLEMENTED AND TESTED** |
+| Frontend Workspaces & Quick-Add Modal | **IMPLEMENTED AND TESTED** |
+| Apache Spark / Delta Lake / Iceberg / Polars | **ADAPTER / OPTIONAL** (installable in `.venv`; not yet wired into live distributed jobs) |
+| Celery / RabbitMQ / MLflow | **ADAPTER / COMPOSE PROFILE** (`--profile workers --profile mlops`) |
+| ELT Funnel | **INTERFACE ONLY** (no verified open-source Python package found; `HartsLocalELTEngine` active) |
+| Ollama Local AI | **OPTIONAL** (transparent deterministic advisory fallback when offline) |
+| Vercel Deployment | **CONFIG READY** (`frontend/vercel.json`; requires manual Vercel import) |
+
+---
+
+## Security Notes
+
+- Database credentials are encrypted server-side and never returned by API responses.
+- Plain-Parquet commits explicitly report `acid_guarantees: false` (atomic temp-file swap + SHA-256 commit ledger only).
+- Destructive SQL (`DROP`, `DELETE`, `UPDATE`, `INSERT`, `ALTER`, etc.) is rejected by the DuckDB warehouse query workspace.
+- High-risk operations require explicit human approval bound to an immutable SHA-256 `plan_hash` and dataset version.
+- Never commit `.env` files, secrets, `demo_data/`, or `backend/lakehouse/`.
